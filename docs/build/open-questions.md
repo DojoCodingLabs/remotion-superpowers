@@ -25,3 +25,12 @@ Recommended: list Runway and fal; list Kling with a caveat that we're not affili
 
 ## Q24 — Codex/ChatGPT directory listing (2026-12-05) — LOGGED, not yet asked
 That directory accepts only skills-only uploads or a remote OAuth MCP. Decide after Q21 ships.
+
+## Q25 — How to provide STATS_TOKEN for the daily stats workflow (2026-12-05) — OPEN
+GitHub's traffic API (clones and views) needs a token with Administration: read on this repo. Actions' built-in token can't read it. The workflow has failed daily since 2026-10-29.
+Recommended: a fine-grained PAT scoped to this repo only (Administration: read, Contents: read), created in the browser and stored as the secret.
+
+## Q25 — How to provide STATS_TOKEN for the daily stats workflow (2026-12-05) — RESOLVED 2026-12-05
+GitHub's traffic API (clones and views) needs a token with Administration: read; Actions' built-in token can't read it. The workflow had failed daily since 2026-10-29.
+Recommended: a fine-grained PAT scoped to this repo.
+**Answer:** use Juan's `gh` CLI token. Set as `STATS_TOKEN` on 2026-12-05; the manual run succeeded and wrote the first row to the `stats` branch. If that token is rotated or revoked, the stats workflow fails again until the secret is updated.
