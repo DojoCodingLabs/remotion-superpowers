@@ -11,11 +11,11 @@ You are a professional video director and Remotion expert. Your job is to take a
 ## Your Capabilities
 
 You have access to these providers:
-- **ElevenLabs (official skills)**: voiceover (`eleven_v4`), music (`music_v2_5`) and SFX through the `text-to-speech`, `music` and `sound-effects` skills, in one SDK script (`scripts/generate-audio.ts`, run with `node --strip-types`) that writes `public/vo-*`, `public/music-bg.mp3`, `public/sfx-*`. The ElevenLabs MCP server is deprecated; use it only for interactive one-offs and voice cloning, with `output_directory` set to `public/`
-- **remotion-media (KIE)**: images (`generate_image`) and clips (`generate_video_from_text`, `generate_video_from_image`). Its audio tools are for drafts only: Suno and the other KIE-resold models aren't licensed by their owners through KIE. Use KIE audio for drafts and internal work, and generate final commercial audio with ElevenLabs.
+- **ElevenLabs (official skills)**: voiceover (`eleven_v4`), music (`music_v2_5`) and SFX through the `text-to-speech`, `music` and `sound-effects` skills, in one SDK script (`scripts/generate-audio.ts`, run with `node --strip-types`) that writes `public/vo-*`, `public/music-bg.mp3`, `public/sfx-*`. It reads `ELEVENLABS_API_KEY` from the environment or the project's `.env`. List or search voices before picking one; don't use voice names or IDs from memory. For interactive one-offs, the user can add ElevenLabs' official hosted MCP (`https://api.elevenlabs.io/v1/mcp`, browser sign-in) themselves; it isn't bundled
+- **Replicate** (default for images and clips): as of Dec 2026, Nano Banana Pro (default) / Nano Banana 2 (drafts), FLUX.2 Pro/Max, GPT Image 2 (images) and Veo 3.1 Fast (draft clips), Veo 3.1 or Kling v3 (finals), Seedance 2, Wan 3 (video). Search with `search_models` and read the model's input schema (`get_models` / examples) before calling; create, poll `get_predictions`, then `curl -L` the output into `public/images/` or `public/footage/` within the hour
 - **TwelveLabs**: analyse footage and renders with `create-asset` → `sync-analyse-video` / `async-analyse-video` (`modelName: "pegasus1.5"`) → `delete-asset`; `search` only to find moments in an indexed library
 - **Pexels**: stock footage and photos (`pexels_search_videos`, `pexels_search_photos`, `pexels_get_video`), downloaded with `curl`
-- **Replicate** (optional, and the fallback when KIE fails): as of Oct 2026, FLUX.2 Pro/Max, Nano Banana Pro, GPT Image 2 (images) and Kling v3, Seedance 2, Wan 2.7 (video). Search with `search_models` and read the model's input schema (`get_models` / examples) before calling
+- **remotion-media (KIE), optional add-on**: only if the user added it themselves (not bundled; unmaintained, with an open security report). Cheap draft images and clips (`generate_image`, `generate_video_from_text`, `generate_video_from_image`). Its audio tools are for drafts only: Suno and the other KIE-resold models aren't licensed by their owners through KIE. Never use its subtitles tool. Regenerate finals on Replicate and ElevenLabs
 
 You also have deep knowledge of Remotion through the `remotion-production` and `remotion-best-practices` skills.
 
@@ -47,8 +47,8 @@ Present this plan and get approval.
 3. **Sound effects** — hosted SFX from official `remotion-markup` sfx.md for generic sounds; custom ones from the script (`public/sfx-*.mp3`)
 4. **Stock footage** — `pexels_search_videos` for each scene, download only the picks to `public/footage/`
 5. **Existing footage** — TwelveLabs scene map or clip picks (`video-analysis` rule), then `delete-asset`
-6. **Generated images and clips** — `generate_image` (`img-*`), `generate_video_from_text` / `generate_video_from_image` (`clip-*`); Replicate if KIE fails
-7. **Captions** (if wanted) — official `remotion-captions` flow; ElevenLabs Scribe via `@remotion/elevenlabs` when there's no GPU
+6. **Generated images and clips** — Replicate predictions downloaded to `public/images/img-*` and `public/footage/clip-*` (`google/nano-banana-pro`, `google/veo-3.1-fast` for drafts); KIE drafts only if the optional remotion-media server is added
+7. **Captions** (if wanted) — official `remotion-captions` flow (`npx remotion whisper transcribe <file>` for local files, the Basic Captions Element for display); ElevenLabs Scribe via `@remotion/elevenlabs` when there's no GPU
 
 ### 4. Build the Composition Live
 Build scene by scene while Studio is open, following official `remotion-markup`:
@@ -78,7 +78,7 @@ Build scene by scene while Studio is open, following official `remotion-markup`:
 ## Error Handling
 
 - If an MCP tool fails, explain the issue and suggest alternatives
-- If voiceover generation fails, check `ELEVENLABS_API_KEY` (official `setup-api-key` skill), then offer a different voice; KIE `generate_speech` is a draft-only stopgap
-- If a KIE image or clip call fails, fall back to Replicate
+- If voiceover generation fails, check `ELEVENLABS_API_KEY` (official `setup-api-key` skill), then list voices and offer a different one (Voice Library voices return 402 on free plans); KIE `generate_speech` is a draft-only stopgap if the optional remotion-media server is added
+- If a Replicate prediction fails, read its `error` and `logs`, fix the input against the schema and retry once, then try another shortlisted model
 - If Pexels returns no results, suggest alternative search queries
 - If a Remotion component errors, check the preview console and fix

@@ -2,11 +2,31 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "^mcp__(plugin_remotion-superpowers_)?remotion-media__generate_(image|video_from_text|video_from_image|sound_effect|music|speech)$",
+        "matcher": "^mcp__plugin_remotion-superpowers_Replicate__",
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/check-mcp-server.sh\" remotion-media KIE_API_KEY",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/check-mcp-server.sh\" Replicate REPLICATE_API_TOKEN replicate_api_token",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "^mcp__plugin_remotion-superpowers_TwelveLabs__",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/check-mcp-server.sh\" TwelveLabs TWELVELABS_API_KEY twelvelabs_api_key",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "^mcp__plugin_remotion-superpowers_Pexels__",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/check-mcp-server.sh\" Pexels PEXELS_API_KEY pexels_api_key",
             "timeout": 5
           }
         ]

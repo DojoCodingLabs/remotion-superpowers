@@ -1,28 +1,41 @@
 #!/bin/sh
-# Remotion Superpowers — Pre-tool MCP server check hook
-# Called by Claude Code before MCP tool execution.
+# Remotion Superpowers — pre-tool API key check
+# Runs before a bundled MCP server's tools and blocks with a clear message
+# when the server has no key, instead of letting the call fail with a 401.
 #
-# Usage: sh scripts/check-mcp-server.sh <server-name> <env-var-name>
-# Receives hook JSON on stdin.
+# Usage: sh scripts/check-mcp-server.sh <server-name> <ENV_VAR> <user_config_key>
+# Receives hook JSON on stdin (unused).
 #
-# Exit codes:
-#   0 = success (approve tool call)
-#   2 = blocking error (prevent tool call; stderr is shown to Claude)
+# Where the key comes from:
+#   Claude Code (CLAUDE_PLUGIN_ROOT set) — only the plugin's userConfig option
+#                 (keychain), exported to hooks as CLAUDE_PLUGIN_OPTION_<KEY>.
+#   Other agents that run the hook — the environment variable itself.
+#
+# Exit codes: 0 = approve, 2 = block (stderr is shown to the agent).
 
 SERVER_NAME="${1:-unknown}"
 ENV_VAR="${2:-UNKNOWN_KEY}"
+OPTION_KEY="${3:-}"
 
-# Read stdin (hook JSON) — we don't need it for this check but consume it
 cat > /dev/null 2>&1
 
-# Check if the required environment variable is set
-ENV_VALUE=$(printenv "$ENV_VAR" 2>/dev/null)
-
-if [ -n "$ENV_VALUE" ]; then
-  # Env var is set — approve the tool call
-  exit 0
+# In Claude Code the server gets its key only from the plugin option, so a key
+# left in the shell doesn't count there: check the option alone.
+if [ -n "${CLAUDE_PLUGIN_ROOT:-}" ] && [ -n "$OPTION_KEY" ]; then
+  OPTION_VAR="CLAUDE_PLUGIN_OPTION_$(printf '%s' "$OPTION_KEY" | tr '[:lower:]' '[:upper:]')"
+  VALUE=$(printenv "$OPTION_VAR" 2>/dev/null)
 else
-  # Env var is missing — block with helpful message (Claude Code reads stderr on exit 2)
-  echo "$ENV_VAR is not set. The $SERVER_NAME MCP server needs this key. Run /setup to configure your API keys." >&2
-  exit 2
+  VALUE=$(printenv "$ENV_VAR" 2>/dev/null)
 fi
+
+if [ -n "$VALUE" ]; then
+  exit 0
+fi
+
+{
+  echo "The $SERVER_NAME MCP server has no API key, so this call would fail."
+  echo "Claude Code: open /plugin, go to Installed > remotion-superpowers > Configure options, and add it."
+  echo "Codex or Gemini CLI: set $ENV_VAR in your environment and restart the agent."
+  echo "Run /setup for help getting a key."
+} >&2
+exit 2

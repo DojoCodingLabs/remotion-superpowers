@@ -17,8 +17,11 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import type { ReadableStream as NodeReadableStream } from "node:stream/web";
 
+try {
+  process.loadEnvFile(); // picks up ELEVENLABS_API_KEY from the project's .env, if there is one
+} catch {}
 const client = new ElevenLabsClient(); // reads ELEVENLABS_API_KEY
-const VOICE_ID = "JBFqnCBsd6RMkjVDRZzb"; // George; one narrator per video
+const VOICE_ID = "JBFqnCBsd6RMkjVDRZzb"; // George, the official default; list the account's voices first (elevenlabs-advanced.md). One narrator per video
 
 const voiceover = [
   { name: "vo-scene1", text: "Welcome to our app." },
@@ -46,15 +49,15 @@ for (const { name, prompt, lengthMs } of music.filter((m) => todo(m.name))) {
   await save(name, await client.music.compose({ prompt, musicLengthMs: lengthMs, modelId: "music_v2_5", forceInstrumental: true }));
 }
 for (const { name, text, seconds, loop } of sfx.filter((s) => todo(s.name))) {
-  await save(name, await client.textToSoundEffects.convert({ text, durationSeconds: seconds, loop }));
+  await save(name, await client.textToSoundEffects.convert({ text, durationSeconds: seconds, loop, modelId: "eleven_text_to_sound_v3" }));
 }
 ```
 
-The run structure matches official `remotion-markup` (voiceover.md); the API calls follow the official ElevenLabs skills, which win on any parameter detail (models, voice settings, `loop`, `promptInfluence`, composition plans). Leave out the lists you don't need.
+Official `remotion-markup` (audio.md) leaves generation to the user's chosen tools: it says to measure each file with `getAudioDuration` and set the durations in `calculateMetadata`. This script is the generation half; the measuring is in `voiceover-sync.md`. The API calls follow the official ElevenLabs skills, which win on any parameter detail (models, voice settings, `loop`, `promptInfluence`, composition plans). Leave out the lists you don't need.
 
-**Alternatives:**
-- **ElevenLabs MCP (deprecated).** `elevenlabs-mcp` 0.12.2 is archived upstream and ships for one more release, for quick interactive one-offs: `text_to_speech`, `text_to_sound_effects`, `compose_music`. Its base path is `./public`: leave `output_directory` out (files land in `public/`) or pass the absolute path of the project's `public/`. A relative `"public"` would nest into `public/public/`. It picks its own filenames, so rename to our convention right after.
-- **KIE drafts via remotion-media** (`generate_speech`, `generate_music`, `generate_sound_effect`): cheap, and they write to `public/<output_name>.mp3`. Suno and the other KIE-resold models aren't licensed by their owners through KIE. Use KIE audio for drafts and internal work, and generate final commercial audio with ElevenLabs.
+**Other routes:**
+- **Interactive one-offs.** ElevenLabs offers an official hosted MCP (`https://api.elevenlabs.io/v1/mcp`, browser OAuth sign-in) that users can add themselves; the plugin doesn't bundle it. Save anything it makes into `public/` under our names.
+- **KIE drafts, if you added the optional remotion-media server** (`generate_speech`, `generate_music`, `generate_sound_effect`): cheap, and they write to `public/<output_name>.mp3`. Suno and the other KIE-resold models aren't licensed by their owners through KIE. Use KIE audio for drafts and internal work, and generate final commercial audio with ElevenLabs.
 
 ## Placing Audio
 
@@ -72,7 +75,7 @@ Put `from`, `loop` and `volume` directly on `<Audio>` rather than wrapping it in
 | SFX (UI pops, ticks) | `sfx-pop.mp3` | 0.3–0.5 | `from` on the element's entrance frame |
 | Ambient SFX | `sfx-city-ambiance.mp3` | 0.1–0.2 | Scene level, `loop`, faded in/out |
 
-**Rule:** the voiceover is always the loudest layer. If you notice the music or SFX more than the narration, lower them.
+**Rule:** the voiceover is always the loudest layer. If you notice the music or SFX more than the narration, lower them. Studio's audio level meters help check this while the preview plays.
 
 ## Dynamic Volume (Ducking)
 
@@ -122,8 +125,8 @@ For several narration blocks with gaps between them, extend the input and output
 
 ## Measuring Audio Duration
 
-Neither the script nor the MCP tools report a duration. Measure files in `calculateMetadata` with Mediabunny, as the official `remotion-multimedia` skill shows (get-audio-duration.md), and convert with `Math.ceil(seconds * fps)`. The per-scene pattern is in `voiceover-sync.md`.
+Neither the script nor the KIE tools report a duration. Measure each file with `getAudioDuration` in `calculateMetadata`, as official `remotion-markup` (audio.md) says; the Mediabunny helper is in the official `remotion-multimedia` skill (get-audio-duration.md). Convert with `Math.ceil(seconds * fps)`. The per-scene pattern is in `voiceover-sync.md`.
 
 ## File Naming
 
-All audio goes in the `public/` root with the type as a prefix: `vo-scene1`, `music-bg`, `sfx-whoosh`. The script uses these names directly, remotion-media takes them as `output_name`, and ElevenLabs MCP files get renamed to them. Reference them as `staticFile("vo-scene1.mp3")`. See `asset-management.md`.
+All audio goes in the `public/` root with the type as a prefix: `vo-scene1`, `music-bg`, `sfx-whoosh`. The script uses these names directly, and the optional remotion-media server takes them as `output_name`. Reference them as `staticFile("vo-scene1.mp3")`. See `asset-management.md`.

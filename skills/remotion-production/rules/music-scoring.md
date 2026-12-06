@@ -16,7 +16,7 @@ The script passes `forceInstrumental: true`, so background tracks have no vocals
 - Prompts can't name artists, bands or copyrighted lyrics. A `bad_prompt` error comes with a suggested rewording; use it.
 - For section-by-section control (quiet intro, build, drop), use a composition plan as the official skill shows, instead of several separate tracks.
 
-**Alternatives:** the deprecated ElevenLabs MCP `compose_music` (interactive one-offs; it only offers `music_v1`/`music_v2`, so rename its output to `music-bg.mp3`), or KIE `generate_music` for drafts (`prompt`, `output_name: "music-bg"`, `instrumental: true`). Suno and the other KIE-resold models aren't licensed by their owners through KIE. Use KIE audio for drafts and internal work, and generate final commercial audio with ElevenLabs.
+**Drafts:** if you added the optional remotion-media server, KIE `generate_music` makes cheap drafts (`prompt`, `output_name: "music-bg"`, `instrumental: true`). Suno and the other KIE-resold models aren't licensed by their owners through KIE. Use KIE audio for drafts and internal work, and generate final commercial audio with ElevenLabs.
 
 ### Prompt Tips for Better Music
 

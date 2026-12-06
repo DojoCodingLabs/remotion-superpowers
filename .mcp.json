@@ -1,28 +1,5 @@
 {
   "mcpServers": {
-    "ElevenLabs": {
-      "command": "uvx",
-      "args": [
-        "elevenlabs-mcp==0.12.2"
-      ],
-      "env": {
-        "ELEVENLABS_MCP_BASE_PATH": "./public",
-        "ELEVENLABS_MCP_OUTPUT_MODE": "files"
-      },
-      "env_vars": [
-        "ELEVENLABS_API_KEY"
-      ]
-    },
-    "remotion-media": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "remotion-media-mcp@1.2.2"
-      ],
-      "env_vars": [
-        "KIE_API_KEY"
-      ]
-    },
     "TwelveLabs": {
       "command": "npx",
       "args": [

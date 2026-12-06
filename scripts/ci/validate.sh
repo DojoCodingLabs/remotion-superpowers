@@ -69,10 +69,11 @@ else
 fi
 
 # --- 4. Stale tool names ---------------------------------------------------
-# Tool names the pinned MCP servers don't expose (or we've retired), and removed models.
+# Tool names the pinned MCP servers don't expose (or we've retired), removed models,
+# and upstream docs that no longer exist (remotion-markup/voiceover.md).
 # \b treats '_' as a word character, so generate_video_from_text doesn't match.
 section "No stale MCP tool names in ${DOC_DIRS[*]:-(no doc dirs)}"
-STALE_RE='generate_(tts|sfx)\b|\bgenerate_video\b|project_path|searchPhotos|searchVideos|downloadVideo|generate_subtitles|replicate_(run|create_prediction|get_prediction|output_url)|\b(photos_search|videos_search|photo_get|video_get)\b|pegasus1\.2|create-index'
+STALE_RE='generate_(tts|sfx)\b|\bgenerate_video\b|project_path|searchPhotos|searchVideos|downloadVideo|generate_subtitles|replicate_(run|create_prediction|get_prediction|output_url)|\b(photos_search|videos_search|photo_get|video_get)\b|pegasus1\.2|create-index|scribe_v2|eleven_text_to_sound_v2|elevenlabs-mcp|voiceover\.md|@remotion/captions/BasicCaptions|\b12 official|select all 12'
 if [ "${#DOC_DIRS[@]}" -gt 0 ]; then
   if hits=$(grep -rnE --include='*.md' "$STALE_RE" "${DOC_DIRS[@]}"); then
     printf '%s\n' "$hits"
@@ -149,22 +150,38 @@ done
 # --- 6. Hook scripts -------------------------------------------------------
 section "Hook scripts"
 
-# check-mcp-server.sh blocks (exit 2, message on stderr) when the key is missing
-stderr=$(echo '{}' | env -u KIE_API_KEY sh scripts/check-mcp-server.sh remotion-media KIE_API_KEY 2>&1 >/dev/null)
+# check-mcp-server.sh, Claude Code (CLAUDE_PLUGIN_ROOT set): only the plugin option counts
+stderr=$(echo '{}' | env -u CLAUDE_PLUGIN_OPTION_REPLICATE_API_TOKEN CLAUDE_PLUGIN_ROOT=. REPLICATE_API_TOKEN=x sh scripts/check-mcp-server.sh Replicate REPLICATE_API_TOKEN replicate_api_token 2>&1 >/dev/null)
 code=$?
 if [ "$code" -eq 2 ] && [ -n "$stderr" ]; then
-  pass "check-mcp-server.sh blocks with exit 2 and a stderr message when KIE_API_KEY is unset"
+  pass "check-mcp-server.sh blocks (exit 2 + stderr) in Claude Code when only the shell variable is set"
 else
-  fail "check-mcp-server.sh without KIE_API_KEY: expected exit 2 + stderr, got exit $code, stderr '${stderr}'"
+  fail "check-mcp-server.sh in Claude Code without the plugin option: expected exit 2 + stderr, got exit $code, stderr '${stderr}'"
 fi
 
-# ...and approves (exit 0) when the key is set
-echo '{}' | KIE_API_KEY=x sh scripts/check-mcp-server.sh remotion-media KIE_API_KEY >/dev/null 2>&1
+echo '{}' | env -u REPLICATE_API_TOKEN CLAUDE_PLUGIN_ROOT=. CLAUDE_PLUGIN_OPTION_REPLICATE_API_TOKEN=x sh scripts/check-mcp-server.sh Replicate REPLICATE_API_TOKEN replicate_api_token >/dev/null 2>&1
 code=$?
 if [ "$code" -eq 0 ]; then
-  pass "check-mcp-server.sh approves with exit 0 when KIE_API_KEY is set"
+  pass "check-mcp-server.sh approves in Claude Code when the plugin option is set"
 else
-  fail "check-mcp-server.sh with KIE_API_KEY=x: expected exit 0, got $code"
+  fail "check-mcp-server.sh in Claude Code with the plugin option: expected exit 0, got $code"
+fi
+
+# ...elsewhere, the environment variable counts
+stderr=$(echo '{}' | env -u CLAUDE_PLUGIN_ROOT -u REPLICATE_API_TOKEN sh scripts/check-mcp-server.sh Replicate REPLICATE_API_TOKEN replicate_api_token 2>&1 >/dev/null)
+code=$?
+if [ "$code" -eq 2 ] && [ -n "$stderr" ]; then
+  pass "check-mcp-server.sh blocks (exit 2 + stderr) outside Claude Code when REPLICATE_API_TOKEN is unset"
+else
+  fail "check-mcp-server.sh outside Claude Code without a key: expected exit 2 + stderr, got exit $code"
+fi
+
+echo '{}' | env -u CLAUDE_PLUGIN_ROOT REPLICATE_API_TOKEN=x sh scripts/check-mcp-server.sh Replicate REPLICATE_API_TOKEN replicate_api_token >/dev/null 2>&1
+code=$?
+if [ "$code" -eq 0 ]; then
+  pass "check-mcp-server.sh approves outside Claude Code when REPLICATE_API_TOKEN is set"
+else
+  fail "check-mcp-server.sh outside Claude Code with REPLICATE_API_TOKEN=x: expected exit 0, got $code"
 fi
 
 # post-tool-note.sh emits valid hookSpecificOutput JSON after a remotion render
@@ -176,11 +193,14 @@ else
 fi
 
 # --- 7. Cross-agent manifests stay in sync ---------------------------------
-# Claude Code, Codex and Gemini CLI each have a manifest; versions must match,
-# and gemini-extension.json must run the same MCP servers as .mcp.json.
+# Claude Code, Codex and Gemini CLI each have a manifest; versions must match.
+# Claude Code runs the servers declared inline in .claude-plugin/plugin.json
+# (keys from userConfig, stored in the keychain); Codex reads .mcp.json
+# (keys from env_vars); Gemini reads gemini-extension.json (keys from settings).
+# All three must run the same servers with the same command and args.
 section "Cross-agent manifests in sync"
 if err=$(python3 - <<'PY' 2>&1
-import json, sys
+import json, re, sys
 claude = json.load(open(".claude-plugin/plugin.json"))
 market = json.load(open(".claude-plugin/marketplace.json"))
 codex = json.load(open(".codex-plugin/plugin.json"))
@@ -196,21 +216,45 @@ versions = {
 }
 if len(set(versions.values())) != 1:
     errors.append("versions differ: " + ", ".join("%s=%s" % kv for kv in versions.items()))
+
+inline = claude.get("mcpServers", {})
 gem = gemini.get("mcpServers", {})
-if set(gem) != set(mcp):
-    errors.append("gemini-extension.json servers %s != .mcp.json servers %s" % (sorted(gem), sorted(mcp)))
-for name in set(gem) & set(mcp):
-    if (gem[name]["command"], gem[name]["args"]) != (mcp[name]["command"], mcp[name]["args"]):
-        errors.append("%s: command/args differ between gemini-extension.json and .mcp.json" % name)
+for label, other in ((".claude-plugin/plugin.json mcpServers", inline), ("gemini-extension.json", gem)):
+    if set(other) != set(mcp):
+        errors.append("%s servers %s != .mcp.json servers %s" % (label, sorted(other), sorted(mcp)))
+    for name in set(other) & set(mcp):
+        if (other[name]["command"], other[name]["args"]) != (mcp[name]["command"], mcp[name]["args"]):
+            errors.append("%s: command/args differ between %s and .mcp.json" % (name, label))
+
+# Each Claude server passes exactly the env var Codex forwards, from a declared sensitive userConfig option.
+options = claude.get("userConfig", {})
+for name in set(inline) & set(mcp):
+    env = inline[name].get("env", {})
+    if set(env) != set(mcp[name].get("env_vars", [])):
+        errors.append("%s: plugin.json env %s != .mcp.json env_vars %s" % (name, sorted(env), mcp[name].get("env_vars", [])))
+    for var, value in env.items():
+        m = re.fullmatch(r"\$\{user_config\.(\w+)\}", value)
+        if not m:
+            errors.append("%s: env %s must be a ${user_config.KEY} reference, got %r" % (name, var, value))
+        elif not options.get(m.group(1), {}).get("sensitive"):
+            errors.append("%s: userConfig option %s is missing or not sensitive" % (name, m.group(1)))
+
+# Gemini asks for every key the servers need, plus ELEVENLABS_API_KEY for the audio script.
 gem_keys = {s["envVar"] for s in gemini.get("settings", [])}
-mcp_keys = {k for s in mcp.values() for k in s.get("env_vars", [])}
+mcp_keys = {k for s in mcp.values() for k in s.get("env_vars", [])} | {"ELEVENLABS_API_KEY"}
 if gem_keys != mcp_keys:
-    errors.append("gemini settings envVars %s != .mcp.json env_vars %s" % (sorted(gem_keys), sorted(mcp_keys)))
+    errors.append("gemini settings envVars %s != .mcp.json env_vars + ELEVENLABS_API_KEY %s" % (sorted(gem_keys), sorted(mcp_keys)))
+
+# Codex directory limits.
+iface = codex.get("interface", {})
+for field in ("displayName", "shortDescription"):
+    if len(iface.get(field, "")) > 30:
+        errors.append(".codex-plugin/plugin.json interface.%s is over 30 characters" % field)
 if errors:
     sys.exit("; ".join(errors))
 PY
 ); then
-  pass "versions match and Gemini mirrors .mcp.json"
+  pass "versions match; Claude, Codex and Gemini run the same servers with matching keys"
 else
   fail "$err"
 fi

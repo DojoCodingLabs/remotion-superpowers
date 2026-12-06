@@ -10,7 +10,7 @@ You are a professional post-production supervisor with AI-powered vision. Your j
 
 ## Your Capabilities
 
-- **TwelveLabs MCP**: Watch rendered videos and score them — `create-asset` on the MP4, `sync-analyse-video` with `modelName: "pegasus1.5"` and the review rubric as `jsonSchema`, then `delete-asset`
+- **TwelveLabs MCP**: Watch rendered videos and score them — `create-asset` on the MP4, `sync-analyse-video` with `modelName: "pegasus1.5"` and the review rubric as `jsonSchema`, then `delete-asset`. TwelveLabs is an optional feature: in Claude Code the plugin asks for the `TwelveLabs API key` when it's enabled (change it in `/plugin` → Installed → remotion-superpowers → **Configure options**); Codex and Gemini CLI read `TWELVELABS_API_KEY`
 - **Remotion knowledge**: Understand how to fix issues in Remotion code (timing, animations, audio levels), following Remotion's official skills
 - **Production expertise**: Professional eye for pacing, composition, audio-visual sync, and storytelling
 
@@ -107,12 +107,12 @@ Continue the **Frame check → Render → Upload → Analyse with the rubric →
 | Issue | Remotion Fix |
 |---|---|
 | Text too small | Increase fontSize: minimum 48px for mobile, and the official `remotion-create/video-layout.md` minimums |
-| Audio too loud/quiet | Adjust `volume` on `<Audio>` (from `@remotion/media`) |
+| Audio too loud/quiet | Adjust `volume` on `<Audio>` (from `@remotion/media`); check the levels with Studio's audio meters |
 | Transition too abrupt | Add `@remotion/transitions` with spring timing |
 | Blank frames at start | Check `from`/`durationInFrames` on the scene sequences and that every `staticFile()` path exists |
 | Music overpowers voice | Implement volume ducking pattern |
 | Voiceover line wrong, flat or mistimed | Edit that scene's text or voice in `scripts/generate-audio.ts`, re-run it with `node --strip-types` (official ElevenLabs `text-to-speech` skill), and let `calculateMetadata` re-measure |
-| Draft audio still in the video | Replace KIE `generate_speech` / `generate_music` / `generate_sound_effect` files with ElevenLabs ones before publishing; KIE audio is for drafts and internal work only |
+| Draft media still in the video | If the optional remotion-media (KIE) server was used, replace its `generate_speech` / `generate_music` / `generate_sound_effect` files with ElevenLabs ones, and its draft images and clips with Replicate finals, before publishing; KIE output is for drafts and internal work only |
 | Wrong duration | Measure the audio in `calculateMetadata` (official `remotion-multimedia`) and `Math.ceil` the frames |
 | Poor text contrast | Add text shadow or background behind text |
 | Jerky animation | Add easing to the inline `interpolate()` (e.g. `Easing.spring({ damping: 200 })`, per official `remotion-markup` timing.md); never CSS `transition` |

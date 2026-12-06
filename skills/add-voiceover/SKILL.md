@@ -25,17 +25,13 @@ If the user hasn't provided a script:
 
 ### 2. Choose Voice
 
-Pre-made voices (from the official `text-to-speech` skill):
-- **George** (`JBFqnCBsd6RMkjVDRZzb`) — Male, narrative (default)
-- **Sarah** (`EXAVITQu4vr4xnSDxMaL`) — Female, soft
-- **Daniel** (`onwK4e9ZLuTAKqWW03F9`) — Male, authoritative
-- **Charlotte** (`XB0fDUnXU5powFXDhCwa`) — Female, conversational
+Don't pick a voice name or ID from memory: ElevenLabs retired its legacy voices (Rachel, Charlotte, Josh and others). List what the account can use first, with `client.voices.search()` (see "Voice Library" in the `elevenlabs-advanced` rule), and pick from the results. The official `text-to-speech` skill defaults to **George** (`JBFqnCBsd6RMkjVDRZzb`), a male narrative voice.
 
-For a specific mood, accent or language, search the voice library; for a cloned voice or several speakers, see the `elevenlabs-advanced` rule. Use the same voice for every scene.
+For a specific mood, accent or language, search the shared voice library too; free plans get a 402 error on Voice Library voices, so stay with the account's own voices there. For a cloned voice or several speakers, see the `elevenlabs-advanced` rule. Use the same voice for every scene.
 
 ### 3. Generate TTS, One File per Scene
 
-Generate through ElevenLabs, as the official Remotion voiceover guide also recommends:
+Generate through ElevenLabs with the official skills:
 
 1. If `ELEVENLABS_API_KEY` isn't set for the project, run `npx -y @elevenlabs/cli@latest onboard init` from the project root and follow what it prints. Never ask for the key in chat.
 2. `npm i @elevenlabs/elevenlabs-js`, then create `scripts/generate-audio.ts` from the `audio-integration` rule, with one `voiceover` entry per scene (`vo-scene1`, `vo-scene2`, …) and the chosen `VOICE_ID`. The model is `eleven_v4`.
@@ -43,13 +39,11 @@ Generate through ElevenLabs, as the official Remotion voiceover guide also recom
 
 The script reports **no duration**; step 4 measures the files.
 
-**Alternatives:**
-- The **ElevenLabs MCP** `text_to_speech` tool is deprecated (archived upstream) but still ships for quick interactive one-offs. It writes into `public/`; rename its output to `vo-sceneN.mp3`.
-- **KIE `generate_speech`** (remotion-media) for cheap drafts: `text`, `output_name: vo-scene1`, `voice: Eric` (21 named voices, listed in the `voiceover-sync` rule). Suno and the other KIE-resold models aren't licensed by their owners through KIE. Use KIE audio for drafts and internal work, and generate final commercial audio with ElevenLabs.
+**Drafts (optional add-on):** if you added the optional remotion-media server, its **KIE `generate_speech`** tool makes cheap drafts: `text`, `output_name: vo-scene1`, `voice: Eric` (KIE's voice names come from the tool's schema). Suno and the other KIE-resold models aren't licensed by their owners through KIE. Use KIE audio for drafts and internal work, and generate final commercial audio with ElevenLabs.
 
 ### 4. Size the Scenes with calculateMetadata
 
-Measure each `vo-sceneN.mp3` in `calculateMetadata` with Mediabunny and pass the per-scene frame counts (`Math.ceil(seconds * fps)`) as props, as the `voiceover-sync` rule shows. The composition length then follows the audio, and regenerating a line updates the timing in Studio.
+Measure each `vo-sceneN.mp3` with `getAudioDuration` in `calculateMetadata`, as official `remotion-markup` (audio.md) says, and pass the per-scene frame counts (`Math.ceil(seconds * fps)`) as props, as the `voiceover-sync` rule shows. The composition length then follows the audio, and regenerating a line updates the timing in Studio.
 
 ### 5. Wire into Composition
 
@@ -65,7 +59,7 @@ import { staticFile } from "remotion";
 
 ### 6. Captions (optional)
 
-Offer captions. They follow the official `remotion-captions` skill (word-level, `@remotion/whisper-webgpu`), with an ElevenLabs Scribe fallback when there's no GPU and TikTok-style presets from the `captions-workflow` rule. Run `/add-captions`, or `/transcribe` if the user only wants an `.srt` file.
+Offer captions. They follow the official `remotion-captions` skill (word-level, `npx remotion whisper transcribe` on each file), with an ElevenLabs Scribe fallback when local transcription can't run and TikTok-style presets from the `captions-workflow` rule. Run `/add-captions`, or `/transcribe` if the user only wants an `.srt` file.
 
 ### 7. Duck Background Music (if present)
 

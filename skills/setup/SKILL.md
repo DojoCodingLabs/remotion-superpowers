@@ -1,6 +1,6 @@
 ---
 name: setup
-description: First-run setup wizard for Remotion Superpowers. Checks dependencies, scaffolds a Remotion project if needed, installs and updates Remotion's 12 official Agent Skills (a required companion), walks through API key configuration, and verifies MCP server connections.
+description: First-run setup wizard for Remotion Superpowers. Checks dependencies, scaffolds a Remotion project if needed, installs and updates Remotion's 14 official Agent Skills (a required companion), walks through API key configuration, and verifies MCP server connections.
 ---
 
 # Remotion Superpowers — Setup Wizard
@@ -14,18 +14,13 @@ Run these checks and report results:
 ```bash
 node --version
 npm --version
-python3 --version 2>/dev/null || python --version 2>/dev/null
-which uvx 2>/dev/null || echo "uvx not found"
 ```
 
 **Required:**
 - Node.js 22.18 or newer (needed for Remotion and MCP servers)
 - npm (comes with Node.js)
 
-**Recommended:**
-- Python 3 + `uv`/`uvx` (only for the optional, deprecated ElevenLabs MCP server)
-  - If missing, tell user: `curl -LsSf https://astral.sh/uv/install.sh | sh`
-- Nothing extra for captions: word-level captions use the official `remotion-captions` flow (local Whisper via WebGPU), or ElevenLabs Scribe when there's no GPU.
+Nothing else is needed: no Python or `uv`. Captions use the official `remotion-captions` flow (local Whisper), or ElevenLabs Scribe when that isn't an option.
 
 Report each as ✓ or ✗ with version.
 
@@ -39,34 +34,37 @@ Check if the current directory already has a Remotion project (a `remotion` depe
 1. Inspect the current folder first, including hidden files (`ls -la`). Files such as `.env` or `.git` count as meaningful contents; only OS metadata such as `.DS_Store` is disposable.
 2. Empty folder (or only disposable metadata, removed first):
    ```bash
-   npx create-video@latest --yes --blank --no-tailwind .
-   npm i
+   npx create-video@latest --yes --blank --no-tailwind --skills .
    ```
 3. Folder with meaningful contents: scaffold into a subfolder and move into it:
    ```bash
-   npx create-video@latest --yes --blank --no-tailwind my-video
+   npx create-video@latest --yes --blank --no-tailwind --skills my-video
    cd my-video
-   npm i
    ```
 
-Don't add TailwindCSS unless the user asks for it; the official skills scaffold without it.
+`create-video` installs the dependencies itself (no separate `npm i`), and `--skills` installs Remotion's official Agent Skills without a prompt, so Step 3 is just a check. Don't add TailwindCSS unless the user asks for it; the official skills scaffold without it.
 
-Do NOT proceed until the user is in a Remotion project directory. If you moved into a new folder, restart the agent from there: the remotion-media tools write to `public/` of the directory the agent was launched from.
+Do NOT proceed until the user is in a Remotion project directory. If you moved into a new folder, restart the agent from there so it works from the project root (the optional remotion-media server also writes to `public/` of the directory the agent was launched from).
 
 ## Step 3: Install Remotion's Official Agent Skills (required)
 
 Remotion Superpowers layers on top of Remotion's official Agent Skills. They're a **required companion**: this plugin generates and sources the media, and the official skills own Remotion markup, scaffolding, preview, captions and rendering. Without them the workflows have no Remotion API guidance.
 
-Check that all 12 are installed (for example in `.claude/skills/`, `.agents/skills/`, `.codex/skills/` or `.gemini/skills/`):
+Check that all 14 are installed (for example in `.claude/skills/`, `.agents/skills/`, `.codex/skills/` or `.gemini/skills/`):
 
-`remotion-best-practices`, `remotion-captions`, `remotion-create`, `remotion-docs`, `remotion-interactivity`, `remotion-maps`, `remotion-markup`, `remotion-multimedia`, `remotion-render`, `remotion-saas`, `remotion-studio`, `remotion-upgrade`
+`remotion-best-practices`, `remotion-captions`, `remotion-create`, `remotion-docs`, `remotion-elements`, `remotion-interactivity`, `remotion-license`, `remotion-maps`, `remotion-markup`, `remotion-multimedia`, `remotion-render`, `remotion-saas`, `remotion-studio`, `remotion-upgrade`
 
-**If any are missing:**
+**If any are missing**, run this inside the Remotion project:
+```bash
+npx remotion skills add
+```
+
+If that doesn't work (for example, no `@remotion/cli` installed yet), use the fallback:
 ```bash
 npx skills add remotion-dev/skills
 ```
 
-`npx skills` detects the installed agents (Claude Code, Codex, Gemini CLI, Cursor, Copilot…) and installs to each. If it asks which skills to install, select all 12.
+`npx skills` detects the installed agents (Claude Code, Codex, Gemini CLI, Cursor, Copilot…) and installs to each. If it asks which skills to install, select all 14. Official docs: https://www.remotion.dev/docs/agents/skills
 
 **Keep them current.** Remotion ships often, and the skills change with each release. From the project, run:
 ```bash
@@ -74,79 +72,77 @@ npx remotion upgrade
 ```
 This upgrades Remotion and its packages and also updates the project-local Remotion skills (official `remotion-upgrade`). If `@remotion/cli` isn't installed locally, update the skills directly:
 ```bash
-npx skills update remotion-best-practices remotion-captions remotion-create remotion-docs remotion-interactivity remotion-maps remotion-markup remotion-multimedia remotion-render remotion-saas remotion-studio remotion-upgrade --yes
+npx skills update remotion-best-practices remotion-captions remotion-create remotion-docs remotion-elements remotion-interactivity remotion-license remotion-maps remotion-markup remotion-multimedia remotion-render remotion-saas remotion-studio remotion-upgrade --yes
 ```
 
-**Also install the provider skills** this plugin builds on:
+**Also install the ElevenLabs skills** this plugin builds on:
 ```bash
 npx skills add elevenlabs/skills   # voice, sound effects, music, transcription
-npx skills add replicate/skills    # only if the user wants Replicate models
 ```
+
+Replicate needs no extra skills: the `remotion-production` rules cover search, schema, prediction and download. If `npx skills add replicate/skills` works again (the repo was offline as of Dec 2026), those skills add detail, but they're optional.
 
 Tell the user: "Remotion's official skills are installed. Your agent now knows Remotion's current APIs, preview, captions and rendering; Remotion Superpowers adds media generation on top."
 
 ## Step 4: Configure API Keys
 
-Walk the user through each API key. For each one:
-1. Explain what the service provides
-2. Give the signup URL
-3. Tell them the environment variable name
-4. Ask them to set it: `export VAR_NAME=their-key`
-5. Recommend adding to `~/.zshrc` or `~/.bashrc` for persistence
+ElevenLabs (audio) and Replicate (AI images and clips) are the core. TwelveLabs (footage analysis and AI review) and Pexels (stock footage) are optional features; it's OK to skip them.
 
-**Gemini CLI:** extensions don't inherit the shell environment. The keys are prompted for when the extension is installed; to change one later, run `gemini extensions config remotion-superpowers "ElevenLabs API key"` (or the matching setting name) instead of exporting it.
+Where the keys live depends on the agent:
+
+- **Claude Code:** the plugin asks for `TwelveLabs API key`, `Pexels API key` and `Replicate API token` when it's enabled and stores them in the system keychain. To add or change one later: `/plugin` → Installed → remotion-superpowers → **Configure options**. Claude Code doesn't read shell environment variables for these three.
+- **Codex:** export `TWELVELABS_API_KEY`, `PEXELS_API_KEY` and `REPLICATE_API_TOKEN` in the shell you start Codex from (add them to `~/.zshrc` or `~/.bashrc` to persist).
+- **Gemini CLI:** extensions don't inherit the shell environment. The keys are prompted for when the extension is installed; to change one later, run `gemini extensions config remotion-superpowers "Replicate API token"` (or the matching setting name).
+- **`ELEVENLABS_API_KEY`, every agent:** an environment variable or a line in the project's `.env`, because the project's audio script reads it. It isn't one of the plugin's configured options.
+
+For each key, explain what the service provides, give the signup URL, and tell the user where to put it (above). Ask them to confirm before moving to the next one.
 
 ### 4a. ElevenLabs API Key (REQUIRED: voice, sound effects, music)
-- **What:** Voiceovers, sound effects and music (Eleven Music, cleared for commercial use on paid plans), plus transcription for word-level captions when there's no GPU. Generated through the official ElevenLabs skills.
+- **What:** Voiceovers, sound effects and music (Eleven Music, cleared for commercial use on paid plans), plus transcription for word-level captions when local Whisper isn't an option. Generated through the official ElevenLabs skills.
 - **Signup:** https://elevenlabs.io (free tier available; a paid plan is needed for commercial music). Or run `npx -y @elevenlabs/cli@latest onboard init`, which signs in and stores a key for the project.
 - **Variable:** `ELEVENLABS_API_KEY`
-- **Command:** `export ELEVENLABS_API_KEY=your-key-here`
+- **Command:** `export ELEVENLABS_API_KEY=your-key-here`, or add `ELEVENLABS_API_KEY=your-key-here` to the project's `.env` (keep `.env` out of git)
 - **Persistence:** `echo 'export ELEVENLABS_API_KEY=your-key-here' >> ~/.zshrc`
 
-### 4b. KIE API Key (REQUIRED: AI images and clips)
-- **What:** AI image generation (Nano Banana Pro) and AI video clips (Veo 3.1) through the remotion-media server. It can also make cheap audio drafts, but KIE resells those models without their owners' licence, so final commercial audio should come from ElevenLabs.
-- **Signup:** https://kie.ai (create an account, get an API key from the dashboard)
-- **Variable:** `KIE_API_KEY`
-- **Command:** `export KIE_API_KEY=your-key-here`
-- **Persistence:** `echo 'export KIE_API_KEY=your-key-here' >> ~/.zshrc`
-
-### 4c. TwelveLabs API Key (REQUIRED: video understanding and AI review)
-- **What:** Lets your agent watch video: analyse footage, find moments, and review your rendered video with actionable fixes.
-- **Signup:** https://www.twelvelabs.io (free tier available)
-- **Variable:** `TWELVELABS_API_KEY`
-- **Command:** `export TWELVELABS_API_KEY=your-key-here`
-- **Persistence:** `echo 'export TWELVELABS_API_KEY=your-key-here' >> ~/.zshrc`
-
-### 4d. Pexels API Key (RECOMMENDED: free stock footage)
-- **What:** Free stock photos and videos. Search by keyword and download HD/4K clips into your project.
-- **Signup:** https://www.pexels.com/api/ (free, instant)
-- **Variable:** `PEXELS_API_KEY`
-- **Command:** `export PEXELS_API_KEY=your-key-here`
-- **Persistence:** `echo 'export PEXELS_API_KEY=your-key-here' >> ~/.zshrc`
-
-### 4e. Replicate API Token (OPTIONAL: specific image/video models)
-- **What:** Hundreds of models (FLUX.2, Kling, Seedance, Wan and more) when you want a specific model, or as a fallback when a KIE clip fails.
+### 4b. Replicate API Token (REQUIRED: AI images and clips)
+- **What:** The default path for AI images and video clips (Nano Banana Pro, FLUX.2, Veo 3.1, Kling, Seedance, Wan and more) through the bundled `Replicate` MCP server.
 - **Signup:** https://replicate.com (create an account, get an API token)
-- **Variable:** `REPLICATE_API_TOKEN`
-- **Command:** `export REPLICATE_API_TOKEN=your-token-here`
-- **Persistence:** `echo 'export REPLICATE_API_TOKEN=your-token-here' >> ~/.zshrc`
+- **Claude Code:** `Replicate API token` in Configure options
+- **Codex:** `export REPLICATE_API_TOKEN=your-token-here` (persist it in `~/.zshrc`)
+- **Gemini CLI:** the `Replicate API token` setting (prompted on install)
 
-After each key, ask the user to confirm they've set it before moving to the next one. It's OK to skip optional ones.
+### 4c. TwelveLabs API Key (OPTIONAL: video understanding and AI review)
+- **What:** Lets your agent watch video: analyse footage, find moments, and review your rendered video with actionable fixes. Needed for `/analyze-footage` and `/review-video`.
+- **Signup:** https://www.twelvelabs.io (free tier available)
+- **Claude Code:** `TwelveLabs API key` in Configure options
+- **Codex:** `export TWELVELABS_API_KEY=your-key-here` (persist it in `~/.zshrc`)
+- **Gemini CLI:** the `TwelveLabs API key` setting (prompted on install)
+
+### 4d. Pexels API Key (OPTIONAL: free stock footage)
+- **What:** Free stock photos and videos. Search by keyword and download HD/4K clips into your project. Needed for `/find-footage`.
+- **Signup:** https://www.pexels.com/api/ (free, instant)
+- **Claude Code:** `Pexels API key` in Configure options
+- **Codex:** `export PEXELS_API_KEY=your-key-here` (persist it in `~/.zshrc`)
+- **Gemini CLI:** the `Pexels API key` setting (prompted on install)
+
+### 4e. KIE API Key (OPTIONAL add-on: cheap drafts)
+Only if the user wants the optional `remotion-media` server (KIE.ai) for cheap image, clip and audio drafts. It isn't bundled anymore: it has been unmaintained since Feb 2026 and has an open security report. Never use its subtitles tool, and use its audio for drafts only. Signup: https://kie.ai. To add it:
+- **Claude Code:** `claude mcp add remotion-media -e KIE_API_KEY=your_key -- npx -y remotion-media-mcp@1.2.2`
+- **Codex:** `codex mcp add remotion-media --env KIE_API_KEY=your_key -- npx -y remotion-media-mcp@1.2.2`
+- **Gemini CLI:** `gemini mcp add remotion-media npx -y remotion-media-mcp@1.2.2 -e KIE_API_KEY=your_key`
 
 ## Step 5: Reload Shell & Verify
 
-Tell the user to reload their shell:
-```bash
-source ~/.zshrc
-```
+If the user exported variables, tell them to reload their shell (`source ~/.zshrc`) and restart the agent.
 
-Then verify the environment variables are set:
+Then verify the environment variables that apply:
 ```bash
 echo "ELEVENLABS_API_KEY: ${ELEVENLABS_API_KEY:+SET}"
-echo "KIE_API_KEY: ${KIE_API_KEY:+SET}"
+grep -q '^ELEVENLABS_API_KEY=' .env 2>/dev/null && echo "ELEVENLABS_API_KEY: SET in .env"
+# Codex only (Claude Code keeps these in the keychain; Gemini CLI in its extension settings):
+echo "REPLICATE_API_TOKEN: ${REPLICATE_API_TOKEN:+SET}"
 echo "TWELVELABS_API_KEY: ${TWELVELABS_API_KEY:+SET}"
 echo "PEXELS_API_KEY: ${PEXELS_API_KEY:+SET}"
-echo "REPLICATE_API_TOKEN: ${REPLICATE_API_TOKEN:+SET}"
 ```
 
 ## Step 6: Verify MCP Connections
@@ -156,10 +152,11 @@ Tell the user to check MCP server status:
 /mcp
 ```
 
-All configured servers should show as connected. If any fail:
-- Check that the API key environment variable is set
-- For `uvx`-based servers, ensure `uv` is installed
-- For `npx`-based servers, ensure Node.js is installed
+The bundled servers are `TwelveLabs`, `Pexels` and `Replicate` (plus `remotion-media` if they added it). Servers whose key was skipped won't connect; that's expected. If one fails:
+- **Claude Code:** check the key in `/plugin` → Installed → remotion-superpowers → Configure options
+- **Codex:** check the environment variable is set in the shell Codex started from
+- **Gemini CLI:** re-enter it with `gemini extensions config remotion-superpowers "<setting name>"`
+- Ensure Node.js 22.18 or newer is installed (all servers run with `npx`)
 - Try restarting your agent (Claude Code, Codex, Gemini CLI…)
 
 ## Step 7: Setup Complete
@@ -171,7 +168,7 @@ Print a summary:
 
 ✓ Dependencies verified
 ✓ Remotion project detected
-✓ Remotion official skills installed (12)
+✓ Remotion official skills installed (14)
 ✓ API keys configured
 ✓ MCP servers connected
 

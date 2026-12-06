@@ -5,7 +5,7 @@
 Well-placed SFX elevate video quality — they make transitions feel polished, impacts feel powerful, and scenes feel immersive. There are two sources; pick in this order:
 
 1. **Hosted SFX first, for generic sounds.** The official `remotion-markup` skill (sfx.md) lists free files at `https://remotion.media/*.wav`: whoosh, whip, page-turn, switch, mouse-click, shutter-modern, shutter-old, ding, record-scratch, vine-boom and a set of meme sounds. Use the URL directly as the `<Audio>` `src`. No generation cost, no file to manage.
-2. **ElevenLabs for everything else.** The official ElevenLabs `sound-effects` skill (`eleven_text_to_sound_v2`, 0.5–30 s) makes custom sounds: a specific impact, an ambience, a branded chime, anything with a particular length or character. Generate them with the script in `audio-integration.md`.
+2. **ElevenLabs for everything else.** The official ElevenLabs `sound-effects` skill (`eleven_text_to_sound_v3`, the default since 2026-11-02, 0.5–30 s; v2 is removed on 2027-03-01) makes custom sounds: a specific impact, an ambience, a branded chime, anything with a particular length or character. Generate them with the script in `audio-integration.md`.
 
 | Need | Source |
 |---|---|
@@ -27,9 +27,9 @@ const sfx = [
 ];
 ```
 
-`seconds` is 0.5–30; leave it out to let the model choose. `loop: true` makes a seamless ambience bed. If the result drifts from the prompt, add `promptInfluence` (0–1, default 0.3) to the `convert()` call, as the official skill shows. Each file lands at `public/<name>.mp3`.
+`seconds` is 0.5–30; leave it out to let the model choose. `loop: true` makes a seamless ambience bed (`eleven_text_to_sound_v3` supports it; the script passes that model explicitly). If the result drifts from the prompt, add `promptInfluence` (0–1, default 0.3) to the `convert()` call, as the official skill shows. Each file lands at `public/<name>.mp3`.
 
-**Alternatives:** the deprecated ElevenLabs MCP `text_to_sound_effects` (interactive one-offs; rename its output to the `sfx-` convention), or KIE `generate_sound_effect` for drafts (`prompt`, `output_name: "sfx-impact"`, `duration_seconds` 0.5–22, `loop`). Suno and the other KIE-resold models aren't licensed by their owners through KIE. Use KIE audio for drafts and internal work, and generate final commercial audio with ElevenLabs.
+**Drafts:** if you added the optional remotion-media server, KIE `generate_sound_effect` makes cheap drafts (`prompt`, `output_name: "sfx-impact"`, `duration_seconds` 0.5–22, `loop`). Suno and the other KIE-resold models aren't licensed by their owners through KIE. Use KIE audio for drafts and internal work, and generate final commercial audio with ElevenLabs.
 
 ## Prompt Engineering by Category
 

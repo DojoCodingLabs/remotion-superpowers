@@ -14,13 +14,13 @@ You are the Video Director. The user wants to create a complete video. Follow th
 Before starting, verify:
 1. MCP servers are available — check with `/mcp` if unsure. If anything is missing, suggest running `/setup`.
 2. `ELEVENLABS_API_KEY` is set for audio (if not, follow the official ElevenLabs `setup-api-key` skill), and the official ElevenLabs skills are installed (`npx skills add elevenlabs/skills`).
-3. The agent was launched from the Remotion project root (remotion-media tools write to `public/` of the launch directory).
+3. The agent was launched from the Remotion project root (`scripts/generate-audio.ts` and the downloads write to its `public/`).
 
 ## Pipeline
 
 ### Phase 0: Project and Preview
 
-1. **Project:** if a Remotion project exists (a `remotion` dependency in `package.json`), use it. Otherwise scaffold it exactly as official `remotion-create` says (inspect the folder first, then `npx create-video@latest --yes --blank --no-tailwind`).
+1. **Project:** if a Remotion project exists (a `remotion` dependency in `package.json`), use it. Otherwise scaffold it exactly as official `remotion-create` says (inspect the folder first, then `npx create-video@latest --yes --blank --no-tailwind`). It installs the dependencies itself; adding `--skills` also installs Remotion's official skills without a prompt.
 2. **Studio, right away:** as soon as the project runs, start Studio and keep it open for the whole session:
    ```bash
    npx remotion studio            # opens the browser itself
@@ -71,7 +71,7 @@ Write the narration script, split by scene. The script generates one file per sc
 ```
 text-to-speech (official skill), once per scene:
 - text: [narration for scene 1]
-- voice: [chosen voice ID]
+- voice: [voice ID picked from the account's voice list; never from memory]
 - model: eleven_v4
 → public/vo-scene1.mp3, public/vo-scene2.mp3, …
 ```
@@ -94,10 +94,11 @@ For a generic whoosh or click, the hosted sounds in official `remotion-markup` s
 sound-effects (official skill):
 - text: [sound description]
 - duration: [length in seconds]
+- model: eleven_text_to_sound_v3
 → public/sfx-whoosh.mp3, …
 ```
 
-**Drafts only:** remotion-media's `generate_speech`, `generate_music` and `generate_sound_effect` (KIE) are a cheap way to sketch, with the same `output_name`s. Suno and the other KIE-resold models aren't licensed by their owners through KIE. Use KIE audio for drafts and internal work, and generate final commercial audio with ElevenLabs.
+**Drafts only:** if you added the optional remotion-media server, its `generate_speech`, `generate_music` and `generate_sound_effect` (KIE) are a cheap way to sketch, with the same `output_name`s. Suno and the other KIE-resold models aren't licensed by their owners through KIE. Use KIE audio for drafts and internal work, and generate final commercial audio with ElevenLabs.
 
 ### Phase 3: Source Visual Assets
 
@@ -110,7 +111,7 @@ Use Pexels pexels_search_videos:
 - size: medium   (Full HD; large = 4K)
 - per_page: 5
 ```
-Get the renditions with `pexels_get_video` (`id`), take the file link closest to the composition size and download it: `mkdir -p public/footage && curl -L -o public/footage/<name>.mp4 <link>`. Download only the clips you'll use. Pexels doesn't require attribution, but it's appreciated.
+Get the renditions with `pexels_get_video` (`id`), take the file link closest to the composition size and download it: `mkdir -p public/footage && curl -L -o public/footage/stock-<name>.mp4 <link>`. Download only the clips you'll use. Pexels doesn't require attribution, but it's appreciated.
 
 #### 3b. Analyze Existing Footage (TwelveLabs)
 If user has footage files:
@@ -123,13 +124,19 @@ If user has footage files:
 Details: the `video-analysis` rule (it also covers `search` for finding moments across an indexed library).
 
 #### 3c. Generate Images and Clips (if needed)
+Generate on Replicate, as the `replicate-models` rule shows:
 ```
-Use remotion-media generate_image:
-- prompt: [image description]
-- output_name: img-scene1
-- aspect_ratio: [16:9 / 9:16 / 1:1, matching the video]
+search_models (task) → get_models (read the input schema) → create_models_predictions
+- image: google/nano-banana-pro (fast drafts: google/nano-banana-2)
+- clip:  google/veo-3.1-fast for drafts; google/veo-3.1 or kwaivgi/kling-v3-video for finals
+- input: prompt, plus the schema's aspect-ratio input matching the video (16:9 / 9:16 / 1:1)
+→ poll get_predictions until succeeded, then download within the hour:
+  curl -L -o public/images/img-scene1.png "<output URL>"
+  curl -L -o public/footage/clip-<name>.mp4 "<output URL>"
 ```
-For AI clips, `generate_video_from_text` or `generate_video_from_image` (`output_name: clip-<name>`; `image_urls` must be public URLs). If a KIE call fails, fall back to Replicate as the `replicate-models` rule shows (`search_models`, read the schema with `get_models`, then `create_models_predictions`, download into `public/images/` or `public/footage/`).
+Always search and read the schema first; the IDs above are starting points. To animate a generated image, pass its output URL (valid for an hour) as the clip model's image input. Prompt craft: `image-generation.md` and `video-generation.md`.
+
+**Optional add-on (KIE):** if you added the optional remotion-media server, `generate_image`, `generate_video_from_text` and `generate_video_from_image` make cheap drafts (`output_name: img-scene1` / `clip-<name>`, written to the `public/` root; `image_urls` must be public URLs). Regenerate finals on Replicate.
 
 ### Phase 4: Build the Composition Live
 
@@ -140,7 +147,7 @@ For all markup, follow official `remotion-markup` (and its `multi-scene-video.md
 1. **One component per scene** in `src/scenes/`, each in its own `<TransitionSeries.Sequence>` or `Track` item, as official multi-scene-video.md describes
 2. **Audio:** voiceover inside its scene, music with `loop` and fades/ducking (see the `audio-integration` and `music-scoring` rules), SFX at the right frames. `<Audio>` and `<Video>` come from `@remotion/media` (`npx remotion add @remotion/media`); reference files with `staticFile("vo-scene1.mp3")`, `staticFile("footage/city.mp4")` and so on
 3. **Register the composition** in `src/Root.tsx` with `calculateMetadata` measuring the voiceover
-4. **Captions** (if wanted): run `/add-captions`, which follows official `remotion-captions` (whisper-webgpu with a GPU; ElevenLabs Scribe through `@remotion/elevenlabs` as the fallback)
+4. **Captions** (if wanted): run `/add-captions`, which follows official `remotion-captions` (`npx remotion whisper transcribe` locally; ElevenLabs Scribe through `@remotion/elevenlabs` as the fallback; the caption element installed with `npx remotion elements use`)
 
 After each scene, tell the user to look at it in Studio.
 
@@ -170,4 +177,4 @@ Don't render automatically. When the user is happy, offer the options:
 - **Iterate incrementally** — get basics working, then add polish
 - **Test audio sync** — check in Studio after adding each audio layer
 - **Use consistent styling** — pick a color palette and font family, stick with them
-- **Organize files** — generated files at the `public/` root with typed names (`vo-`, `music-`, `sfx-`, `img-`, `clip-`), downloads in `public/footage/` and `public/images/`, the audio script in `scripts/generate-audio.ts`, scenes in `src/scenes/`
+- **Organize files** — generated audio at the `public/` root with typed names (`vo-`, `music-`, `sfx-`), downloaded images and clips (Replicate, Pexels) in `public/images/` and `public/footage/`, the audio script in `scripts/generate-audio.ts`, scenes in `src/scenes/`

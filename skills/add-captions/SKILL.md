@@ -1,6 +1,6 @@
 ---
 name: add-captions
-description: Add TikTok-style, karaoke, YouTube or minimal captions to your Remotion video. Gets word-level captions through the official remotion-captions flow (whisper-webgpu, or ElevenLabs Scribe via @remotion/elevenlabs when there's no GPU), or imports the user's SRT with parseSrt, places one official caption element per clip, and applies a style preset with platform-safe placement.
+description: Add TikTok-style, karaoke, YouTube or minimal captions to your Remotion video. Gets word-level captions through the official remotion-captions flow (npx remotion whisper transcribe, or ElevenLabs Scribe via @remotion/elevenlabs when local transcription can't run), or imports the user's SRT with parseSrt, installs the official caption element, places one per clip, and applies a style preset with platform-safe placement.
 ---
 
 # Add Captions: Animated Subtitles
@@ -36,9 +36,9 @@ Ask the user what style they want:
 
 Both routes give word-level `Caption` JSON, so every style works. Save each file's result as `public/<source>.captions.json` (e.g. `vo-scene1.captions.json`).
 
-**Default: official whisper-webgpu.** Follow official `remotion-captions/transcribe-captions.md`. It writes a Node script with `@remotion/whisper-webgpu` that outputs one `Caption` per word. Local and free. It needs a compatible GPU and doesn't run on Linux arm64. Use `small.en` for English; for other languages use a multilingual model and pass `language`.
+**Default: Remotion's local Whisper.** Follow official `remotion-captions/transcribe-captions.md`: run `npx remotion whisper transcribe public/<file> --output public/<source>.captions.json` for each source file. It writes word-level captions to that path (without `--output` it writes `<name>-captions.json` next to the input). Local and free, with no hand-written script. The official file covers model and language options. (`@remotion/whisper-webgpu` is only for transcribing in the browser, e.g. inside an app.)
 
-**Fallback: ElevenLabs Scribe.** When the script's `canUseWhisperWebGpu()` check fails, transcribe with Scribe v2 and convert with `elevenLabsTranscriptToCaptions()` from `@remotion/elevenlabs` (`npx remotion add @remotion/elevenlabs`). The script is in the `captions-workflow` rule. It needs `ELEVENLABS_API_KEY` (if it isn't set, run `npx -y @elevenlabs/cli@latest onboard init`), costs credits and sends the audio to ElevenLabs, so tell the user before running it. It accepts video files directly.
+**Fallback: ElevenLabs Scribe.** When local transcription can't run on this machine, transcribe with Scribe (`scribe_v3`) and convert with `elevenLabsTranscriptToCaptions()` from `@remotion/elevenlabs` (`npx remotion add @remotion/elevenlabs`). The script is in the `captions-workflow` rule. It needs `ELEVENLABS_API_KEY` (if it isn't set, run `npx -y @elevenlabs/cli@latest onboard init`), costs credits and sends the audio to ElevenLabs, so tell the user before running it. It accepts video files directly.
 
 **User's own SRT.** Put it in `public/` and read it with `parseSrt()` from `@remotion/captions`, as official `import-srt-captions.md` shows. SRT is line-level: each caption is a whole subtitle line, so a word highlight can't work from it. If the user picked TikTok or karaoke, offer to transcribe the audio instead, or use the YouTube style with their SRT.
 
@@ -49,13 +49,14 @@ Keep each transcript's timestamps relative to its own source file.
 Follow official `remotion-captions/display-captions.md`:
 
 - Install `@remotion/captions` with `npx remotion add @remotion/captions` if needed.
-- Copy the element for the chosen style into the project from `https://www.remotion.dev/elements/captions/<element>.md`: Popping Word Captions for TikTok, Word Highlight Captions for karaoke, Basic Captions for YouTube and minimal.
-- Put **one element per captioned clip, inside that clip's own `<Sequence>`** next to its `<Audio>`/`<Video>`. Don't add one global caption layer over the whole composition.
+- Install the element for the chosen style as an Element: `npx remotion elements use https://www.remotion.dev/elements/captions/<element>/ --composition <id> --yes`. For Basic Captions (YouTube and minimal) that's `https://www.remotion.dev/elements/captions/basic-captions/`; it writes `basic-captions.element.tsx` next to the composition, which you import from `./basic-captions.element`. For TikTok use Popping Word Captions (`popping-word-captions`), for karaoke Word Highlight Captions (`word-highlight-captions`); both need word-level captions.
+- **Don't edit the `.element.tsx` file.** Our presets go in its props or in our own wrapper component.
+- Use **one `Interactive.create()` component per captioned source, inside that clip's own `<Sequence>`** next to its `<Audio>`/`<Video>`, as the official file shows. Don't add one global caption layer over the whole composition.
 - **Inline the caption array** in the `captions` prop so the Studio Caption editor can write back.
 
 ### 5. Customize Appearance
 
-Apply the preset from the `captions-workflow` rule, then offer these options. Change them through the element's `width`, `style` and `combineTokensWithinMilliseconds` props, or the style constants at the top of the copied file:
+Apply the preset from the `captions-workflow` rule, then offer these options. Change them through the element's props (`width`, `style`, `combineTokensWithinMilliseconds` and any others it exposes), or in our own wrapper around it, never inside the `.element.tsx` file:
 
 - **Position**: top (10%), center (50%), bottom (15-25% on vertical, to stay clear of platform UI). See the safe-zone table in the rule.
 - **Font size**: Small (40px), Medium (56px), Large (72px) at 1080 wide

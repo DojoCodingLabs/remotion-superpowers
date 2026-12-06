@@ -44,25 +44,6 @@ else
     ERRORS=$((ERRORS + 1))
 fi
 
-# Python
-if command -v python3 &> /dev/null; then
-    echo -e "  ${GREEN}✓${NC} Python $(python3 --version 2>&1 | awk '{print $2}')"
-elif command -v python &> /dev/null; then
-    echo -e "  ${GREEN}✓${NC} Python $(python --version 2>&1 | awk '{print $2}')"
-else
-    echo -e "  ${YELLOW}⚠${NC} Python not found (only for the optional ElevenLabs MCP server)"
-    WARNINGS=$((WARNINGS + 1))
-fi
-
-# uv/uvx
-if command -v uvx &> /dev/null; then
-    echo -e "  ${GREEN}✓${NC} uvx found"
-else
-    echo -e "  ${YELLOW}⚠${NC} uvx not found (only for the optional ElevenLabs MCP server)"
-    echo "     Install: curl -LsSf https://astral.sh/uv/install.sh | sh"
-    WARNINGS=$((WARNINGS + 1))
-fi
-
 echo ""
 
 # --- Remotion Project ---
@@ -77,12 +58,16 @@ else
     WARNINGS=$((WARNINGS + 1))
 fi
 
-# Remotion Skills
-if [ -d ".claude/skills/remotion-best-practices" ]; then
-    echo -e "  ${GREEN}✓${NC} Remotion skills installed"
+# Remotion Skills (installed per agent: .claude, .agents, .codex or .gemini)
+SKILLS_FOUND=""
+for d in .claude/skills .agents/skills .codex/skills .gemini/skills; do
+    [ -d "$d/remotion-best-practices" ] && SKILLS_FOUND="$d"
+done
+if [ -n "$SKILLS_FOUND" ]; then
+    echo -e "  ${GREEN}✓${NC} Remotion skills installed ($SKILLS_FOUND)"
 else
     echo -e "  ${YELLOW}⚠${NC} Remotion skills not installed"
-    echo "     Run: npx skills add remotion-dev/skills"
+    echo "     Run: npx remotion skills add   (or: npx skills add remotion-dev/skills)"
     WARNINGS=$((WARNINGS + 1))
 fi
 
@@ -92,38 +77,44 @@ echo ""
 echo "🔑 API Keys"
 echo ""
 
-# ElevenLabs (voice, SFX, music)
-if [ -n "$ELEVENLABS_API_KEY" ]; then
-    echo -e "  ${GREEN}✓${NC} ELEVENLABS_API_KEY is set"
+# ElevenLabs (voice, SFX, music) — read by the audio script, so it lives in
+# the environment or the project's .env in every agent
+if [ -n "$ELEVENLABS_API_KEY" ] || grep -qs '^ELEVENLABS_API_KEY=.' .env; then
+    echo -e "  ${GREEN}✓${NC} ELEVENLABS_API_KEY is set (environment or .env)"
 else
     echo -e "  ${RED}✗${NC} ELEVENLABS_API_KEY not set (voiceover, sound effects, music)"
     echo "     Signup: https://elevenlabs.io"
     ERRORS=$((ERRORS + 1))
 fi
 
-# KIE (images, clips)
-if [ -n "$KIE_API_KEY" ]; then
-    echo -e "  ${GREEN}✓${NC} KIE_API_KEY is set"
+# Keys for the bundled MCP servers. In Claude Code the plugin stores these in
+# the keychain (/plugin > Installed > remotion-superpowers > Configure options),
+# so they won't show up here; Codex and Gemini CLI read them from the environment.
+echo "  MCP server keys (Claude Code keeps these in the plugin's options, not the shell):"
+
+# Replicate (images, clips)
+if [ -n "$REPLICATE_API_TOKEN" ]; then
+    echo -e "  ${GREEN}✓${NC} REPLICATE_API_TOKEN is set"
 else
-    echo -e "  ${RED}✗${NC} KIE_API_KEY not set (AI images and video clips)"
-    echo "     Signup: https://kie.ai"
-    ERRORS=$((ERRORS + 1))
+    echo -e "  ${YELLOW}⚠${NC} REPLICATE_API_TOKEN not in the environment (AI images and video clips)"
+    echo "     Get one: https://replicate.com/account/api-tokens"
+    WARNINGS=$((WARNINGS + 1))
 fi
 
 # TwelveLabs
 if [ -n "$TWELVELABS_API_KEY" ]; then
     echo -e "  ${GREEN}✓${NC} TWELVELABS_API_KEY is set"
 else
-    echo -e "  ${RED}✗${NC} TWELVELABS_API_KEY not set (video understanding)"
+    echo -e "  ${YELLOW}⚠${NC} TWELVELABS_API_KEY not in the environment (optional: video analysis and review)"
     echo "     Signup: https://www.twelvelabs.io"
-    ERRORS=$((ERRORS + 1))
+    WARNINGS=$((WARNINGS + 1))
 fi
 
 # Pexels
 if [ -n "$PEXELS_API_KEY" ]; then
     echo -e "  ${GREEN}✓${NC} PEXELS_API_KEY is set"
 else
-    echo -e "  ${YELLOW}⚠${NC} PEXELS_API_KEY not set (free stock footage)"
+    echo -e "  ${YELLOW}⚠${NC} PEXELS_API_KEY not in the environment (optional: free stock footage)"
     echo "     Signup: https://www.pexels.com/api/ (free)"
     WARNINGS=$((WARNINGS + 1))
 fi

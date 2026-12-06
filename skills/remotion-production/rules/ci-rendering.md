@@ -31,11 +31,11 @@ jobs:
   render:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: "20"
+          node-version: "24"
 
       - name: Install dependencies
         run: npm ci
@@ -52,7 +52,7 @@ jobs:
             --crf 18
 
       - name: Upload rendered video
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: rendered-video
           path: out/video.mp4
@@ -74,13 +74,13 @@ jobs:
   render:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: "20"
+          node-version: "24"
       - run: npm ci
       - run: npx remotion render MyVideo out/video.mp4 --crf 22
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: pr-video-preview
           path: out/video.mp4
@@ -92,7 +92,7 @@ Rendering a few frames as PNGs is much faster than a full MP4 and is often enoug
 
 ```yaml
 - run: npx remotion render MyVideo out/frames --frames=0,30,90 --image-format=png
-- uses: actions/upload-artifact@v4
+- uses: actions/upload-artifact@v7
   with:
     name: pr-frames
     path: out/frames
@@ -105,9 +105,9 @@ If your video uses generated assets that are checked into `public/` in git, no s
 ```yaml
 env:
   ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}     # audio script (scripts/generate-audio.ts)
-  KIE_API_KEY: ${{ secrets.KIE_API_KEY }}                   # remotion-media images and clips
+  REPLICATE_API_TOKEN: ${{ secrets.REPLICATE_API_TOKEN }}   # images and clips (local replicate-mcp)
   PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}             # stock footage
-  REPLICATE_API_TOKEN: ${{ secrets.REPLICATE_API_TOKEN }}   # local replicate-mcp
+  # KIE_API_KEY: ${{ secrets.KIE_API_KEY }}                 # only if you added the optional remotion-media server (KIE drafts)
 ```
 
 The hosted Replicate server (`mcp.replicate.com`) needs a browser OAuth login, so it can't run headless; CI must use the local `replicate-mcp` with the token. Add these as GitHub repository secrets in Settings → Secrets → Actions. Never echo them in a step or commit them to `.env`.
@@ -121,7 +121,7 @@ strategy:
 
 steps:
   - run: npx remotion render ${{ matrix.composition }} out/${{ matrix.composition }}.mp4
-  - uses: actions/upload-artifact@v4
+  - uses: actions/upload-artifact@v7
     with:
       name: video-${{ matrix.composition }}
       path: out/${{ matrix.composition }}.mp4
@@ -132,7 +132,7 @@ steps:
 ```yaml
 - name: Render thumbnail
   run: npx remotion still MyVideo out/thumbnail.png --frame 0
-- uses: actions/upload-artifact@v4
+- uses: actions/upload-artifact@v7
   with:
     name: thumbnail
     path: out/thumbnail.png

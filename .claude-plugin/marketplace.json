@@ -1,8 +1,8 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "remotion-superpowers",
-  "version": "2.3.0",
-  "description": "Full video production pipeline for Remotion — gives Claude eyes (video analysis), voice (TTS/voiceover), ears (music/SFX), stock footage, AI image/video generation, TikTok captions, 3D content, and more. By Dojo Coding Labs.",
+  "version": "2.4.0",
+  "description": "Full video production pipeline for Remotion — gives your agent eyes (video analysis), voice (TTS/voiceover), ears (music/SFX), stock footage, AI image/video generation, TikTok captions and more. Built on Remotion's and ElevenLabs' official skills. By Dojo Coding Labs.",
   "owner": {
     "name": "Dojo Coding Labs",
     "email": "team@dojocoding.io"
@@ -10,8 +10,8 @@
   "plugins": [
     {
       "name": "remotion-superpowers",
-      "description": "Full video production studio for Remotion. AI voiceovers (ElevenLabs), music (Eleven Music), sound effects, stock footage (Pexels), AI image/video generation (KIE, Replicate), TikTok-style captions, 3D content, transitions, video analysis & review (TwelveLabs) — all wired into Remotion compositions. 13 slash commands, 3 agents, 5 MCP servers.",
-      "version": "2.3.0",
+      "description": "Full video production studio for Remotion. AI voiceovers, music and sound effects (ElevenLabs), stock footage (Pexels), AI image/video generation (Replicate), TikTok-style captions, transitions, video analysis & review (TwelveLabs) — all wired into Remotion compositions. 15 skills, 3 agents, 3 MCP servers.",
+      "version": "2.4.0",
       "author": {
         "name": "Dojo Coding Labs",
         "email": "team@dojocoding.io"
@@ -36,10 +36,8 @@
         "reels",
         "ai-video",
         "ai-image",
-        "3d",
         "transitions",
         "elevenlabs",
-        "suno",
         "pexels",
         "twelvelabs",
         "replicate",

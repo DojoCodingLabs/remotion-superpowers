@@ -1,6 +1,6 @@
 # Voiceover Sync — Per-Scene TTS & Timing
 
-This follows the official `remotion-markup` skill (voiceover.md): one audio file per scene, measured in `calculateMetadata`, with the scene durations passed as props. The audio comes from the official ElevenLabs `text-to-speech` skill, through the one generation script in `audio-integration.md`. What this rule adds is the per-scene split, the names and the voice choice.
+Official `remotion-markup` (audio.md) says to use audio the user supplies or generates with their chosen tools, measure each file with `getAudioDuration` and set the durations in `calculateMetadata`. This plugin owns the generation half: the audio comes from the official ElevenLabs `text-to-speech` skill, through the one generation script in `audio-integration.md`. What this rule adds is one file per scene, the names, the voice choice and the per-scene sizing.
 
 ## Generating Voiceover
 
@@ -15,27 +15,24 @@ const voiceover = [
 
 Run `node scripts/generate-audio.ts` from the project root. Each line lands at `public/vo-sceneN.mp3`; existing files are skipped, so delete one to regenerate just that line. The script reports **no duration**; measure the files as shown below.
 
-- **Model:** `eleven_v4` (the official default). It takes only `stability` and `similarity_boost`, with no `style` or `speed`: steer delivery with audio tags (`[excited]`, `[whispers]`) and punctuation instead. For a long single read that has to stay very even, `eleven_multilingual_v2` is the official alternative.
+- **Model:** `eleven_v4` (the official default, up to 100,000 characters per request). It takes only `stability` and `similarity_boost`, with no `style` or `speed`: steer delivery with audio tags (`[excited]`, `[whispers]`) and punctuation instead. For a long single read that has to stay very even, `eleven_multilingual_v2` is the official alternative.
 - **Language:** pass `languageCode` (e.g. `"es"`) for non-English narration, per the official skill.
 
-**Alternatives:** the deprecated ElevenLabs MCP `text_to_speech` (interactive one-offs; rename its output to `vo-sceneN.mp3`), or KIE `generate_speech` for drafts (`text`, `output_name: "vo-scene1"`, `voice: "Eric"`, max 5000 characters). Suno and the other KIE-resold models aren't licensed by their owners through KIE. Use KIE audio for drafts and internal work, and generate final commercial audio with ElevenLabs.
+**Drafts:** if you added the optional remotion-media server, KIE `generate_speech` makes cheap drafts (`text`, `output_name: "vo-scene1"`, `voice: "Eric"`, max 5000 characters). Suno and the other KIE-resold models aren't licensed by their owners through KIE. Use KIE audio for drafts and internal work, and generate final commercial audio with ElevenLabs.
 
 ## Voice Selection Guide
 
-Set `VOICE_ID` in the script once and use the same voice for every scene of one narrator. Pre-made voices from the official skill:
+Set `VOICE_ID` in the script once and use the same voice for every scene of one narrator.
 
-- **George** (`JBFqnCBsd6RMkjVDRZzb`) — Male, narrative (good default)
-- **Sarah** (`EXAVITQu4vr4xnSDxMaL`) — Female, soft
-- **Daniel** (`onwK4e9ZLuTAKqWW03F9`) — Male, authoritative (good for narration)
-- **Charlotte** (`XB0fDUnXU5powFXDhCwa`) — Female, conversational
+**Never hardcode a voice name or ID from memory.** ElevenLabs retired its legacy voices (Rachel, Charlotte, Josh and others), so remembered IDs fail. List or search the voices first and take the ID from the result: `client.voices.search()` for the account's voices, `client.voices.getShared()` for the shared library (see "Voice Library" in `elevenlabs-advanced.md`). The official `text-to-speech` skill defaults to **George** (`JBFqnCBsd6RMkjVDRZzb`). Free plans get a 402 error on Voice Library voices, so on a free plan pick from the account's own voices.
 
-For any other voice (a mood, an accent, a language), search the account or the shared library and paste its ID: see "Voice Library" in `elevenlabs-advanced.md`. Cloned voices and several speakers in one script are covered there too.
+Cloned voices and several speakers in one script are covered in `elevenlabs-advanced.md` too.
 
-KIE drafts use voice names instead of IDs: Eric (default), Rachel, Aria, Roger, Sarah, Laura, Charlie, George, Callum, River, Liam, Charlotte, Alice, Matilda, Will, Jessica, Chris, Brian, Daniel, Lily, Bill.
+KIE drafts use voice names instead of IDs; take them from the `generate_speech` tool's schema (default Eric).
 
 ## Sizing Scenes from the Audio
 
-Measure each scene file in `calculateMetadata` with Mediabunny. Create `get-audio-duration.ts` exactly as the official `remotion-multimedia` skill shows (get-audio-duration.md), then:
+Measure each scene file with `getAudioDuration` in `calculateMetadata`, as official `remotion-markup` (audio.md) says. Create `get-audio-duration.ts` (Mediabunny) exactly as the official `remotion-multimedia` skill shows (get-audio-duration.md), then:
 
 ```tsx
 import { CalculateMetadataFunction, staticFile } from "remotion";
@@ -72,7 +69,7 @@ export const calculateMetadata: CalculateMetadataFunction<Props> = async ({
 
 ## Captions from the Voiceover
 
-Caption each `vo-sceneN.mp3` on its own with the official `remotion-captions` flow (word-level, `@remotion/whisper-webgpu`), or with the ElevenLabs Scribe fallback when there's no GPU. `captions-workflow.md` has both routes and the TikTok-style presets.
+Caption each `vo-sceneN.mp3` on its own with the official `remotion-captions` flow (word-level, `npx remotion whisper transcribe`), or with the ElevenLabs Scribe fallback when local transcription can't run. `captions-workflow.md` has both routes and the TikTok-style presets.
 
 ## Best Practices
 

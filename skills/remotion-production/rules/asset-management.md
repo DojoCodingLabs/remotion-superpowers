@@ -11,15 +11,13 @@ There is one convention, and it follows from how the tools write files:
 | Source | Lands in | How the type is encoded |
 |---|---|---|
 | Audio script (`scripts/generate-audio.ts`, official ElevenLabs skills) | `public/<name>.mp3`, the `public/` **root** | The `name` in the script: `vo-`, `music-`, `sfx-` |
-| remotion-media tools (`generate_image`, `generate_video_from_*`; `generate_speech`, `generate_music`, `generate_sound_effect` for drafts) | `public/<output_name>.<ext>`, the `public/` **root** | Prefix in `output_name`: `img-`, `clip-`, `vo-`, `music-`, `sfx-` |
-| ElevenLabs MCP, deprecated (`text_to_speech`, `text_to_sound_effects`, `compose_music`, `isolate_audio`, …) | `public/`, because its base path is `./public`. It also only reads input files from inside `public/`. | Leave `output_directory` out or pass the absolute `public/` path, then rename to the convention (it picks its own filenames) |
+| Replicate predictions (images and clips, downloaded with `curl -L` within the hour) | `public/images/` and `public/footage/` | Folder plus prefix: `images/img-*`, `footage/clip-*` |
 | Captions you transcribe (`captions-workflow.md`) | `public/<source>.captions.json`, and `public/<source>.srt` if exported | Named after the source file |
-| Files you download yourself (Pexels, Replicate) | `public/footage/` and `public/images/` | Folder, after `mkdir -p public/footage public/images` |
+| Stock you download yourself (Pexels) | `public/footage/` and `public/images/` | Folder plus `stock-` prefix, after `mkdir -p public/footage public/images` |
+| Optional add-on: remotion-media (KIE drafts; not bundled) | `public/<output_name>.<ext>`, the `public/` **root** | Prefix in `output_name`: `img-`, `clip-`, `vo-`, `music-`, `sfx-` |
 | Hosted SFX (`https://remotion.media/*.wav`) | Nowhere; use the URL as `src` | — |
 
-The remotion-media tools can't write into subfolders, so keep generated media at the root with a type prefix, and don't create `public/audio/`. Everything generated lands at the root the same way, whichever route made it. remotion-media and the ElevenLabs MCP both resolve `public/` against the directory the agent was launched from, so start the agent from the Remotion project root.
-
-This replaces the `public/voiceover/<compositionId>/` layout in the official voiceover guide: one flat, prefixed root works the same for every tool.
+Generated audio stays at the root with a type prefix; don't create `public/audio/`. Files you download (Replicate outputs, Pexels stock) go into `images/` or `footage/`. If you added the optional remotion-media server, it can't write into subfolders: its files land at the root with the prefix from `output_name`, resolved against the directory the agent was launched from, so start the agent from the Remotion project root.
 
 ```
 public/
@@ -27,16 +25,14 @@ public/
 ├── vo-scene2.mp3
 ├── music-bg.mp3                   # scripts/generate-audio.ts
 ├── sfx-whoosh-transition.mp3      # scripts/generate-audio.ts
-├── img-hero-office.png            # generate_image
-├── clip-city-aerial.mp4           # generate_video_from_text / _from_image
 ├── vo-scene1.captions.json        # word-level captions (Caption[])
 ├── vo-scene1.srt                  # optional SRT export
 ├── footage/                       # downloaded by you
-│   ├── stock-city-aerial-sunset.mp4
-│   └── replicate-product-rotate.mp4
+│   ├── clip-city-aerial.mp4       # Replicate prediction
+│   └── stock-city-aerial-sunset.mp4
 └── images/
+    ├── img-hero-office.png        # Replicate prediction
     ├── stock-team-meeting.jpg
-    ├── replicate-hero-flux.png
     └── logo-white.png
 ```
 
@@ -44,18 +40,17 @@ public/
 
 ### Pattern: `[type]-[description]-[detail]`
 
-This is the `name` in the audio script and the `output_name` for remotion-media tools (no extension; the script and the tools add it).
+This is the `name` in the audio script and the filename you give downloads (and the `output_name` if you use the optional remotion-media tools; no extension there, the tools add it).
 
 | Type | Prefix | Examples |
 |---|---|---|
 | Voiceover | `vo-` | `vo-scene1`, `vo-scene2-features`, `vo-line03-guest` |
 | Music | `music-` | `music-bg`, `music-intro`, `music-bg-jazz` |
 | Sound effect | `sfx-` | `sfx-whoosh-transition`, `sfx-pop-text` |
-| AI image | `img-` | `img-hero-office`, `img-bg-gradient-dark` |
-| AI clip | `clip-` | `clip-city-aerial`, `clip-product-rotate` |
+| AI image (Replicate, downloaded) | `images/img-` | `images/img-hero-office.png`, `images/img-bg-gradient-dark.png` |
+| AI clip (Replicate, downloaded) | `footage/clip-` | `footage/clip-city-aerial.mp4`, `footage/clip-product-rotate.mp4` |
 | Stock footage (downloaded) | `footage/stock-` | `footage/stock-coffee-pouring.mp4` |
 | Stock photo (downloaded) | `images/stock-` | `images/stock-team-meeting.jpg` |
-| Replicate output (downloaded) | `footage/` or `images/` + `replicate-` | `images/replicate-hero-flux.png` |
 
 Captions take the source file's name: `vo-scene1.mp3` gives `vo-scene1.captions.json` (word-level `Caption[]`) and, if exported, `vo-scene1.srt`. User-supplied SRT files keep their name in `public/` and are read with `parseSrt()`.
 
@@ -75,7 +70,7 @@ import { Audio, Video } from "@remotion/media";
 import { Img, staticFile } from "remotion";
 
 <Audio src={staticFile("vo-scene1.mp3")} />            // generated: root
-<Img src={staticFile("img-hero-office.png")} />         // generated: root
+<Img src={staticFile("images/img-hero-office.png")} />  // downloaded: subfolder
 <Video src={staticFile("footage/stock-city-aerial-sunset.mp4")} />  // downloaded: subfolder
 ```
 
@@ -92,9 +87,9 @@ import { Img, staticFile } from "remotion";
 
 The path inside `staticFile()` is relative to the `public/` directory. No leading slash, no `public/` prefix, no `./`.
 
-## The Asset Library (`list_assets`)
+## The Asset Library (`list_assets`, optional add-on only)
 
-`list_assets` is **not** a view of `public/`. It browses the Airtable asset library that remotion-media keeps when `AIRTABLE_API_KEY` is set: files someone backed up with `backup_asset`, each with an AID, filename, description, file type and creation date.
+This only applies if you added the optional remotion-media server. `list_assets` is **not** a view of `public/`. It browses the Airtable asset library that remotion-media keeps when `AIRTABLE_API_KEY` is set: files someone backed up with `backup_asset`, each with an AID, filename, description, file type and creation date.
 
 ```
 list_assets:
@@ -122,7 +117,7 @@ grep -r "staticFile(" src/ --include="*.tsx" --include="*.ts"
 
 ## Best Practices
 
-1. **Follow the convention from the start** — type prefixes at the `public/` root for everything generated; `footage/` and `images/` only for files you download
+1. **Follow the convention from the start** — generated audio at the `public/` root with a type prefix; downloaded images and clips (Replicate, Pexels) in `images/` and `footage/`
 2. **Use descriptive names** — your future self (and Claude) will thank you
 3. **Never put assets in `src/`** — only `public/` works with `staticFile()`
 4. **Run `ls -R public/` before a render** — catch missing files early

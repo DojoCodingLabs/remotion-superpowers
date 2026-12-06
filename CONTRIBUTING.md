@@ -5,12 +5,12 @@ Thank you for helping make video production with Claude better! Here's how to co
 ## Quick Contributions (No Code Required)
 
 ### Improve Production Rules
-The `skills/remotion-production/rules/` directory contains 12 production guides. If you have better workflows, patterns, or examples for any of these areas, open a PR:
+The `skills/remotion-production/rules/` directory contains 17 production guides. If you have better workflows, patterns, or examples for any of these areas, open a PR:
 
 - Animation presets, transitions, visual effects
 - Audio integration, music scoring, voiceover sync
 - Captions workflow, stock footage workflow
-- 3D content, data visualization
+- Image and video generation, asset management, video analysis, data visualization
 - CI/CD rendering, production pipeline
 
 ### Add Command Improvements
@@ -58,7 +58,17 @@ Run the same checks CI runs:
 bash scripts/ci/validate.sh
 ```
 
-It checks that JSON files parse, `claude plugin validate .` passes, shell scripts pass `shellcheck`, docs don't reference old MCP tool names, every `skills/*/SKILL.md` has valid frontmatter, and the hook scripts behave. You'll need `jq`, `python3` and `shellcheck`; the plugin check is skipped locally if `claude` isn't installed.
+It checks that JSON files parse, `claude plugin validate .` passes, shell scripts pass `shellcheck`, docs don't reference old MCP tool names, retired models or outdated Remotion APIs, every `skills/*/SKILL.md` has valid frontmatter, the hook scripts behave, and the three agents' manifests agree.
+
+### Changing an MCP server
+
+Each agent reads its own copy of the server list, so change all three together:
+
+- `.claude-plugin/plugin.json` → `mcpServers` (Claude Code; keys come from `userConfig` as `${user_config.KEY}`, stored in the keychain)
+- `.mcp.json` (Codex and other agents; keys forwarded by name with `env_vars`)
+- `gemini-extension.json` (Gemini CLI; keys from `settings`)
+
+Pin every `npx` package to an exact version. CI fails if the command, args or keys drift apart. You'll need `jq`, `python3` and `shellcheck`; the plugin check is skipped locally if `claude` isn't installed.
 
 ### PR Guidelines
 
