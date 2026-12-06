@@ -5,8 +5,8 @@
 Captions matter on social media, where 85% of videos are watched without sound. The official `remotion-captions` skill owns transcription, the `Caption` type and display. This rule adds only two things on top: **style presets** (TikTok, YouTube, karaoke, minimal) and **platform safe-zone placement**.
 
 Follow official `remotion-captions` for every API detail:
-- `transcribe-captions.md`: word-level transcription with `@remotion/whisper-webgpu`
-- `display-captions.md`: copy a caption element into the project, one per clip, captions inlined
+- `transcribe-captions.md`: word-level transcription of local files with `npx remotion whisper transcribe` (`@remotion/whisper-webgpu` for in-browser transcription)
+- `display-captions.md`: install a caption Element into the project, one `Interactive.create()` component per captioned source, captions inlined
 - `import-srt-captions.md`: turn an `.srt` file into `Caption` objects with `parseSrt()`
 
 Install `@remotion/captions` with `npx remotion add @remotion/captions`, as official shows.
@@ -17,8 +17,8 @@ Both routes give **word-level** `Caption[]` (one entry per word), so every prese
 
 | Route | Use it when | How |
 |---|---|---|
-| **1. Official whisper-webgpu** (default) | A compatible GPU is available | The Node script in official `remotion-captions/transcribe-captions.md` (`@remotion/whisper-webgpu`, `toCaptions({ whisperWebGpuOutput })`). Local and free. ONNX Runtime doesn't run on Linux arm64. `small.en` for English; for other languages use a multilingual model and pass `language` (there's no auto-detect). |
-| **2. ElevenLabs Scribe** (fallback) | `canUseWhisperWebGpu()` says no: no GPU, CI runners, Linux arm64, many VMs | Scribe v2 per the official ElevenLabs `speech-to-text` skill, converted with `elevenLabsTranscriptToCaptions()` from `@remotion/elevenlabs` (below). Cloud and paid (`ELEVENLABS_API_KEY`); it sends the audio to ElevenLabs, so tell the user. |
+| **1. Remotion's local Whisper** (default) | Local files, on a machine where the command runs | `npx remotion whisper transcribe public/<file> --output public/<source>.captions.json`, per official `remotion-captions/transcribe-captions.md`. It writes word-level captions to that path (without `--output` it writes `<name>-captions.json` next to the input). Local and free, no hand-written script. Model and language options: the official file. |
+| **2. ElevenLabs Scribe** (fallback) | Local transcription can't run on this machine (some CI runners and VMs) | Scribe (`scribe_v3`) per the official ElevenLabs `speech-to-text` skill, converted with `elevenLabsTranscriptToCaptions()` from `@remotion/elevenlabs` (below). Cloud and paid (`ELEVENLABS_API_KEY`); it sends the audio to ElevenLabs, so tell the user. |
 | **User-supplied `.srt`** | The user already has subtitles | Put the file in `public/` and read it with `parseSrt()`, per official `import-srt-captions.md`. SRT is **line-level**: each caption is a whole line, so only the YouTube and minimal presets fit. |
 
 ### Scribe fallback
@@ -34,7 +34,7 @@ const source = "vo-scene1.mp3"; // inside public/; video files work too
 
 const form = new FormData();
 form.append("file", new Blob([readFileSync(`public/${source}`)]));
-form.append("model_id", "scribe_v2");
+form.append("model_id", "scribe_v3");
 form.append("timestamps_granularity", "word");
 
 const response = await fetch("https://api.elevenlabs.io/v1/speech-to-text", {
@@ -50,28 +50,29 @@ writeFileSync(`public/${source.replace(/\.\w+$/, "")}.captions.json`, JSON.strin
 
 The official `speech-to-text` skill lists the optional fields you can append to the form: `language_code` (Scribe auto-detects otherwise), `keyterms` for product names it might mishear, and `diarize` for several speakers. Scribe accepts audio and video (MP4, MOV, …) up to 5 GB.
 
-Don't use the ElevenLabs MCP `speech_to_text` tool for captions: it returns plain text with no timestamps.
+For transcription inside a browser app, official `transcribe-captions.md` uses `@remotion/whisper-webgpu` (`@remotion/whisper-web` is deprecated).
 
 Whichever route you use:
-- **Transcribe each source file on its own** (one voiceover per scene, one clip at a time), and save it as `public/<source>.captions.json`. Keep timestamps relative to the start of that file. Don't add composition offsets or merge transcripts into one timeline (official transcribe-captions.md).
+- **Transcribe each source file on its own** (one voiceover per scene, one clip at a time), and save it as `public/<source>.captions.json`. Keep timestamps relative to the start of that file. Don't add composition offsets or merge transcripts into one timeline.
 - Every `Caption` needs `text`, `startMs`, `endMs`, `timestampMs` and `confidence` (the last two may be `null`). Each word's `text` starts with a space (`" world"`), because captions are whitespace sensitive.
 
 ## Display: one element per clip
 
 Follow official `display-captions.md` exactly:
-1. Fetch the element source (`https://www.remotion.dev/elements/captions/<element>.md`) and copy its `.tsx` file into the project.
-2. Put the element **inside the same `<Sequence>` / `<TransitionSeries.Sequence>` as the clip or voiceover it captions**, with trimming and `playbackRate` on that shared parent.
-3. **Inline the caption array** in the `captions` prop (paste the JSON, or the `parseSrt()` output). That lets the Studio Caption editor write back. `captions={captions}` from a variable or prop leaves nothing for the editor to update.
+1. Install the element as a Remotion Element: `npx remotion elements use https://www.remotion.dev/elements/captions/<element>/ --composition <id> --yes`. For Basic Captions that's `https://www.remotion.dev/elements/captions/basic-captions/`; it writes `basic-captions.element.tsx` next to the composition. Import it from `./basic-captions.element` (there's no `@remotion/captions` import for it).
+2. **Don't edit the `.element.tsx` file.** Our presets live in its props or in our own wrapper component (below).
+3. Use **one `Interactive.create()` component per captioned source**, inside the same `<Sequence>` / `<TransitionSeries.Sequence>` as the clip or voiceover it captions, with trimming and `playbackRate` on that shared parent.
+4. **Inline the caption array** in the `captions` prop (paste the JSON, or the `parseSrt()` output). That lets the Studio Caption editor write back. `captions={captions}` from a variable or prop leaves nothing for the editor to update.
 
 Don't build a custom caption component or one global caption overlay on top of the whole composition.
 
 ## Style presets
 
 Each preset is a choice of official element plus styling on it. Change only:
-- the element's props: `width`, `style` (position) and `combineTokensWithinMilliseconds` (how long a page holds)
-- the named style constants at the top of the copied file (colors, font, size)
+- the element's props: `width`, `style` (position), `combineTokensWithinMilliseconds` (how long a page holds) and any style props the installed element exposes (read its `.element.tsx` to see them, without editing it)
+- our own wrapper component around the element (e.g. `src/captions/TikTokCaptions.tsx`) for anything it doesn't expose as a prop, such as font, text color or outline set on the wrapper
 
-Leave its timing and paging logic alone.
+Leave the element's file, timing and paging logic alone.
 
 | Preset | Official element | Needs word-level? | Styling on top |
 |---|---|---|---|
@@ -81,6 +82,8 @@ Leave its timing and paging logic alone.
 | **Minimal** | Basic Captions | No: also works with an imported SRT | Smaller size (about 36px at 1080 wide), bottom-left, lower box opacity. |
 
 If the user asked for word highlighting but only has an SRT file, say so and transcribe the audio instead (route 1 or 2), or use the YouTube preset with their SRT.
+
+Install the word-level elements the same way as Basic Captions, with their slugs in the `npx remotion elements use` URL (`popping-word-captions`, `word-highlight-captions`).
 
 The `style` and `width` props on the element place it. Official's example centers a 900px area in a 1920px frame with `translate: "510px 0px"` and `bottom: 120`. Compute the same way for other sizes: `(compositionWidth - width) / 2`. Animate with inline `interpolate()` and the `scale`/`translate` properties, never CSS `transition`/`animation`, as official `remotion-markup` says.
 
@@ -97,8 +100,8 @@ Start from official `remotion-create/video-layout.md` (key text at least 80px fr
 
 ## Key rules
 
-1. **Word-level animation comes from a transcription (whisper-webgpu or Scribe), never from SRT.**
-2. **One caption element per clip**, inside that clip's sequence, with captions inlined.
+1. **Word-level animation comes from a transcription (`npx remotion whisper transcribe` or Scribe), never from SRT.**
+2. **One caption element per clip**, inside that clip's sequence, with captions inlined. Never edit the `.element.tsx` file.
 3. **Minimum sizes:** at least 48px on mobile; 64px or more for the TikTok preset at 1080 wide.
 4. **High contrast:** white text with a dark outline or box, or a colored highlight on dark.
 5. **Check in Studio** with the preview already open: scrub the busiest scenes and look at phone-size legibility before anyone asks for a render.

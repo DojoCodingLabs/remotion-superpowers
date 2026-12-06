@@ -27,7 +27,7 @@
   <a href="#codex"><img alt="Codex" src="https://img.shields.io/badge/Codex-plugin-201E3D?labelColor=201E3D"></a>
   <a href="#gemini-cli"><img alt="Gemini CLI" src="https://img.shields.io/badge/Gemini%20CLI-extension-201E3D?labelColor=201E3D"></a>
   <a href="#cursor-github-copilot-and-other-agents"><img alt="Agent Skills" src="https://img.shields.io/badge/Agent%20Skills-15-201E3D?labelColor=201E3D"></a>
-  <a href="#mcp-servers"><img alt="MCP servers" src="https://img.shields.io/badge/MCP%20servers-5-201E3D?labelColor=201E3D"></a>
+  <a href="#mcp-servers"><img alt="MCP servers" src="https://img.shields.io/badge/MCP%20servers-3-201E3D?labelColor=201E3D"></a>
 </p>
 
 <p align="center">
@@ -50,7 +50,7 @@
   ✓ live preview in Studio    ✓ render → out/video.mp4     ✓ AI review → fixes
 ```
 
-Remotion turns React into video, and [Remotion's official Agent Skills](https://www.remotion.dev/docs/ai/skills) teach your agent how to write it. **Remotion Superpowers** layers on top and gives your agent everything else a video needs. It can **see** (video analysis), **speak** (voiceovers), **hear** (music and SFX), **source** (stock footage and AI generation), **caption**, **transition**, and **review** its own render, then fix it.
+Remotion turns React into video, and [Remotion's official Agent Skills](https://www.remotion.dev/docs/agents/skills) teach your agent how to write it. **Remotion Superpowers** layers on top and gives your agent everything else a video needs. It can **see** (video analysis), **speak** (voiceovers), **hear** (music and SFX), **source** (stock footage and AI generation), **caption**, **transition**, and **review** its own render, then fix it.
 
 ## Install
 
@@ -61,7 +61,7 @@ Remotion turns React into video, and [Remotion's official Agent Skills](https://
 | [Gemini CLI](#gemini-cli) | `gemini extensions install https://github.com/DojoCodingLabs/remotion-superpowers` |
 | [Cursor, Copilot, others](#cursor-github-copilot-and-other-agents) | `npx skills add DojoCodingLabs/remotion-superpowers` |
 
-**Requires** [Node.js](https://nodejs.org) 22.18+ (it runs the TypeScript audio script directly), plus the official skills this plugin builds on, which `/setup` installs for you: `npx skills add remotion-dev/skills` and `npx skills add elevenlabs/skills` (and `replicate/skills` if you use Replicate). [uv](https://astral.sh/uv) is only needed for the optional ElevenLabs MCP server.
+**Requires** [Node.js](https://nodejs.org) 22.18+ (it runs the TypeScript audio script directly), plus the official skills this plugin builds on, which `/setup` installs for you: Remotion's (`npx remotion skills add` inside your project, or `npx skills add remotion-dev/skills`) and ElevenLabs' (`npx skills add elevenlabs/skills`). No Python or uv needed.
 
 ### Claude Code
 
@@ -70,7 +70,7 @@ Remotion turns React into video, and [Remotion's official Agent Skills](https://
 /plugin install remotion-superpowers@remotion-superpowers
 ```
 
-Then run `/setup`.
+Claude Code asks for the Replicate, TwelveLabs and Pexels keys when you enable the plugin and keeps them in your system keychain (leave the optional ones blank). Change them later in `/plugin` → **Installed** → remotion-superpowers → **Configure options**. `ELEVENLABS_API_KEY` goes in your shell or the project's `.env`. Then run `/setup`.
 
 ### Codex
 
@@ -87,7 +87,7 @@ Export your [API keys](#api-keys) in the shell you start Codex from; the plugin 
 gemini extensions install https://github.com/DojoCodingLabs/remotion-superpowers
 ```
 
-Gemini asks for each API key during install (leave the optional ones blank). Change one later with `gemini extensions config remotion-superpowers "ElevenLabs API key"`.
+Gemini asks for each API key during install (leave the optional ones blank). Change one later with `gemini extensions config remotion-superpowers "Replicate API token"`.
 
 ### Cursor, GitHub Copilot, and other agents
 
@@ -98,9 +98,11 @@ npx skills add DojoCodingLabs/remotion-superpowers
 This installs the 15 skills into every agent it detects. Then add the servers from [`.mcp.json`](.mcp.json) to your agent's MCP config and set the keys listed under each server's `env_vars`.
 
 > [!NOTE]
-> **Built on the official skills.** Remotion's own skills handle the markup, preview and rendering; ElevenLabs' handle voice, sound and music; Replicate's handle model choice. This plugin puts it all together for video: what to generate, where it goes, how it's timed, and the AI review loop.
+> **Built on the official skills.** Remotion's own skills handle the markup, preview, captions and rendering; ElevenLabs' handle voice, sound and music. This plugin puts it all together for video: what to generate, where it goes, how it's timed, and the AI review loop.
 >
 > Skills and MCP servers work in every agent above. The 3 subagents in `agents/` and the hooks (API-key guard, captions tip) are Claude Code extras.
+>
+> Using [Remotion's own Claude Code plugin](https://www.remotion.dev/docs/agents/claude-code-plugin) (`remotion@remotion`)? Keep it: it carries the same official skills `/setup` installs, and this plugin adds the media on top.
 
 <details>
 <summary><strong>Updating</strong></summary>
@@ -151,11 +153,11 @@ Run `bash scripts/ci/validate.sh` before opening a PR. CI runs the same checks.
 | 🎵 | Background music from a mood | Eleven Music, cleared for commercial use |
 | 🔊 | Sound effects from a description | ElevenLabs SFX + Remotion's hosted SFX |
 | 📸 | Free HD/4K stock video and photos | Pexels |
-| 🖼️ | AI images | KIE (Nano Banana Pro) + Replicate (FLUX.2, GPT Image and more) |
-| 🎬 | AI video clips, text-to-video and image-to-video | KIE (Veo 3.1) + Replicate (Kling, Seedance, Wan) |
+| 🖼️ | AI images | Replicate (Nano Banana Pro, FLUX.2, GPT Image 2 and more) |
+| 🎬 | AI video clips, text-to-video and image-to-video | Replicate (Veo 3.1, Kling v3, Seedance 2, Wan 3) |
 | 👁️ | Video understanding: describe footage, find the best moments | TwelveLabs (Pegasus) |
 | 🔄 | AI review of your render, with timestamped fixes | TwelveLabs (Pegasus) |
-| 📝 | TikTok-style word-by-word captions | Remotion's official captions (local Whisper, or ElevenLabs Scribe) |
+| 📝 | TikTok-style word-by-word captions | Remotion's official captions Element (local Whisper, or ElevenLabs Scribe) |
 | 🎯 | Scene transitions: fade, slide, wipe, flip, clock-wipe | `@remotion/transitions` (official skills) |
 | 📱 | 9:16 short-form pipeline for TikTok, Reels, Shorts | Built-in presets |
 | 🎲 | 3D scenes and product showcases | `@remotion/three` (official skills) |
@@ -193,7 +195,7 @@ Your prompt → /create-video (or /create-short)
     ├── 3. Voiceover  → per-scene ElevenLabs TTS, measured for timing
     ├── 4. Music      → background track (Eleven Music)
     ├── 5. SFX        → hosted or generated sound effects
-    ├── 6. Footage    → Pexels / AI images and clips (KIE, Replicate) / TwelveLabs analysis
+    ├── 6. Footage    → Pexels / AI images and clips (Replicate) / TwelveLabs analysis
     ├── 7. Visuals    → Remotion markup via the official skills: scenes, transitions, effects
     ├── 8. Captions   → word-level, TikTok-style
     ├── 9. Iterate    → tweak live in Studio
@@ -203,37 +205,48 @@ Your prompt → /create-video (or /create-short)
 
 ## API keys
 
-| Service | Variable | Needed? | Cost | Unlocks |
+| Service | Variable / Claude Code option | Needed? | Cost | Unlocks |
 |---|---|---|---|---|
-| [ElevenLabs](https://elevenlabs.io) | `ELEVENLABS_API_KEY` | ✅ Yes | Free tier; paid for commercial music | Voiceover, music, SFX, Scribe captions |
-| [KIE](https://kie.ai) | `KIE_API_KEY` | ✅ Yes | Paid | AI images and clips (optional audio drafts) |
-| [TwelveLabs](https://www.twelvelabs.io) | `TWELVELABS_API_KEY` | ✅ Yes | Free tier | Footage analysis and AI review |
-| [Pexels](https://www.pexels.com/api/) | `PEXELS_API_KEY` | Recommended | Free | Stock photos and videos |
-| [Replicate](https://replicate.com) | `REPLICATE_API_TOKEN` | Optional | Pay per use | Specific image and video models |
+| [ElevenLabs](https://elevenlabs.io) | `ELEVENLABS_API_KEY` (shell or `.env`) | ✅ Yes | Free tier; paid for commercial music | Voiceover, music, SFX, Scribe captions |
+| [Replicate](https://replicate.com) | `REPLICATE_API_TOKEN` / Replicate API token | ✅ Yes | Pay per use | AI images and video clips |
+| [TwelveLabs](https://www.twelvelabs.io) | `TWELVELABS_API_KEY` / TwelveLabs API key | Recommended | Free tier | Footage analysis and AI review |
+| [Pexels](https://www.pexels.com/api/) | `PEXELS_API_KEY` / Pexels API key | Recommended | Free | Stock photos and videos |
 
-> [!IMPORTANT]
-> KIE can also generate audio (Suno music, TTS, SFX) cheaply, but it resells those models without their owners' licence. Use KIE audio for drafts only; final audio comes from ElevenLabs.
+Where they go:
 
-Captions run locally with Whisper on a GPU (`@remotion/whisper-webgpu`), or through ElevenLabs Scribe when there isn't one.
+- **Claude Code:** the plugin asks for the three MCP keys when you enable it and stores them in your system keychain; it doesn't read them from your shell. Change them in `/plugin` → **Installed** → remotion-superpowers → **Configure options**.
+- **Codex** and other agents: export them in the shell you start the agent from.
+- **Gemini CLI:** it asks on install; change them with `gemini extensions config`.
+- `ELEVENLABS_API_KEY` is read by the audio script, so it lives in your shell or the project's `.env` in every agent.
+
+Captions run locally with Whisper (`npx remotion whisper transcribe`, or `@remotion/whisper-webgpu` in the browser), or through ElevenLabs Scribe.
 
 ## MCP servers
 
-The plugin configures 5 MCP servers for you, each pinned to a tested version:
+The plugin configures 3 MCP servers for you, each pinned to a tested version:
 
-- **remotion-media** (KIE): AI images and video clips.
+- **Replicate** (official `replicate-mcp`): AI images and video clips from hundreds of models.
 - **TwelveLabs** (official): footage analysis and AI review.
 - **Pexels**: free stock footage and photos.
-- **Replicate** (official, optional): hundreds of image and video models.
-- **ElevenLabs** (deprecated upstream, optional): quick interactive voice work. Voice, music and SFX normally go through the official ElevenLabs skills.
+
+Voice, music and sound effects don't need a server: they go through the official ElevenLabs skills and one SDK script.
 
 ## Works well with
 
-Official tools from other providers, not bundled. Add them if you want more models:
+Not bundled. Add them if you want more models; each one bills you directly.
 
-- [fal MCP](https://fal.ai/docs/documentation/setting-up/mcp): hundreds of image and video models
-- [Runway MCP](https://github.com/runwayml/runway-api-mcp-server): Runway's video models
-- [Gemini skills](https://github.com/google-gemini/gemini-skills): Veo and Imagen through the Gemini API
-- **Codex:** OpenAI's official Remotion plugin covers Remotion markup; this plugin adds the media on top.
+- [Runway](https://github.com/runwayml/skills): Runway's skills and hosted MCP (also in Anthropic's official plugin marketplace as `runway-api`).
+- [fal](https://fal.ai/docs/documentation/setting-up/mcp): hosted MCP with 1,000+ image, video and audio models, plus [skills](https://github.com/fal-ai-community/skills).
+- [Kling](https://github.com/klingai-tech/claude-plugin): Kling's Claude Code plugin with image and video skills and a sign-in MCP (`https://kling.ai/mcp/plugin`; China: [claude-plugin-cn](https://github.com/klingai-tech/claude-plugin-cn)). It spends paid Kling credits, and accounts are per region. We're not affiliated and haven't tested the handoff end to end.
+- [ElevenLabs hosted MCP](https://elevenlabs.io/docs/eleven-agents/operate/hosted-mcp): browser sign-in, handy for interactive voice work. This plugin uses the ElevenLabs skills instead.
+- [Gemini skills](https://github.com/google-gemini/gemini-skills): Google's models through the Gemini API.
+- **KIE drafts** (`remotion-media-mcp`): cheap image, clip and audio drafts. It was bundled until 2.3.0; it's now opt-in because it hasn't been updated since February 2026 and has an open security report. Its audio is for drafts only (KIE resells those models without their owners' licence), and don't use its subtitles tool. To add it:
+
+  ```bash
+  claude mcp add remotion-media -e KIE_API_KEY=your_key -- npx -y remotion-media-mcp@1.2.2          # Claude Code
+  codex mcp add remotion-media --env KIE_API_KEY=your_key -- npx -y remotion-media-mcp@1.2.2        # Codex
+  gemini mcp add remotion-media npx -y remotion-media-mcp@1.2.2 -e KIE_API_KEY=your_key             # Gemini CLI
+  ```
 
 ## Troubleshooting
 
@@ -247,8 +260,8 @@ You're on 2.1.0. Update to the [latest release](https://github.com/DojoCodingLab
 <details>
 <summary><strong>An MCP server won't connect</strong></summary>
 
-- Check its key is set: `echo ${KIE_API_KEY:+set}`. In Gemini CLI, use `gemini extensions config` instead, because extensions don't see your shell environment.
-- `npx` servers and the audio script need Node.js 22.18+. The optional ElevenLabs server (`uvx`) needs [uv](https://astral.sh/uv).
+- Check its key. In Claude Code, open `/plugin` → **Installed** → remotion-superpowers → **Configure options** (the plugin doesn't read these keys from your shell). In Codex: `echo ${REPLICATE_API_TOKEN:+set}`. In Gemini CLI, use `gemini extensions config`, because extensions don't see your shell environment.
+- `npx` servers and the audio script need Node.js 22.18+.
 - Restart your agent after changing keys. In Claude Code, `/mcp` shows each server's status.
 
 </details>
@@ -267,10 +280,10 @@ Still stuck? [Open an issue](https://github.com/DojoCodingLabs/remotion-superpow
 
 ```text
 remotion-superpowers/
-├── .claude-plugin/               # Claude Code plugin + marketplace manifests
+├── .claude-plugin/               # Claude Code plugin (servers + keychain options) + marketplace
 ├── .codex-plugin/plugin.json     # Codex plugin manifest
 ├── gemini-extension.json         # Gemini CLI extension manifest
-├── .mcp.json                     # 5 MCP server configurations (shared)
+├── .mcp.json                     # 3 MCP servers (Codex and other agents)
 ├── skills/                       # 15 Agent Skills (SKILL.md, portable)
 │   ├── setup/                    # setup wizard
 │   ├── create-video/             # full video production from a prompt

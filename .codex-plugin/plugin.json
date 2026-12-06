@@ -1,7 +1,7 @@
 {
   "name": "remotion-superpowers",
-  "version": "2.3.0",
-  "description": "Full video production pipeline for Remotion — gives Claude eyes (video analysis), voice (TTS/voiceover), ears (music/SFX), stock footage, AI image/video generation, TikTok captions, 3D content, and more. By Dojo Coding Labs.",
+  "version": "2.4.0",
+  "description": "Full video production pipeline for Remotion — gives your agent eyes (video analysis), voice (TTS/voiceover), ears (music/SFX), stock footage, AI image/video generation, TikTok captions and more. Built on Remotion's and ElevenLabs' official skills. By Dojo Coding Labs.",
   "author": {
     "name": "Dojo Coding Labs",
     "url": "https://dojocoding.io"
@@ -26,10 +26,8 @@
     "reels",
     "ai-video",
     "ai-image",
-    "3d",
     "transitions",
     "elevenlabs",
-    "suno",
     "pexels",
     "twelvelabs",
     "replicate",
@@ -41,7 +39,7 @@
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Remotion Superpowers",
-    "shortDescription": "Full video production studio for Remotion: voiceovers, music, stock footage, AI image/video, captions and AI review.",
+    "shortDescription": "Video studio: voice, music, AI",
     "developerName": "Dojo Coding Labs",
     "category": "Media",
     "websiteURL": "https://github.com/DojoCodingLabs/remotion-superpowers",

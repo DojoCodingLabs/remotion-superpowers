@@ -1,6 +1,6 @@
 ---
 name: transcribe
-description: Transcribe audio or video files to text with timestamps. Produces word-level Caption JSON through the official remotion-captions flow (whisper-webgpu, or ElevenLabs Scribe via @remotion/elevenlabs when there's no GPU), plus an SRT export generated from those captions and plain text, for use with Remotion's captions system.
+description: Transcribe audio or video files to text with timestamps. Produces word-level Caption JSON through the official remotion-captions flow (npx remotion whisper transcribe, or ElevenLabs Scribe via @remotion/elevenlabs when local transcription can't run), plus an SRT export generated from those captions and plain text, for use with Remotion's captions system.
 ---
 
 # Transcribe: Audio/Video to Text
@@ -27,21 +27,21 @@ Every route below produces the same thing: a `Caption[]` with one entry per word
 
 | Route | Use it when | Runs |
 |---|---|---|
-| **A. Official whisper-webgpu** (default) | A compatible GPU is available | Locally, free, no key |
-| **B. ElevenLabs Scribe** (fallback) | whisper-webgpu can't run: no GPU, CI, Linux arm64, many VMs | In the cloud, paid, needs `ELEVENLABS_API_KEY` |
+| **A. Remotion's local Whisper** (default) | Local files, on a machine where the command runs | Locally, free, no key |
+| **B. ElevenLabs Scribe** (fallback) | Local transcription can't run on this machine (some CI runners and VMs) | In the cloud, paid, needs `ELEVENLABS_API_KEY` |
 
-#### Route A: whisper-webgpu
+#### Route A: `npx remotion whisper transcribe`
 
-Follow official `remotion-captions/transcribe-captions.md`. It writes a Node script using `@remotion/whisper-webgpu` (`canUseWhisperWebGpu`, `downloadWhisperModel`, `loadWhisperModel`, `transcribe`, then `toCaptions({ whisperWebGpuOutput })`) that decodes audio or video with Mediabunny and saves `Caption` JSON. `small.en` is the default model for English. For other languages, use a multilingual model and pass `language`: there's no auto-detect. If `canUseWhisperWebGpu()` reports no support, switch to Route B.
+Follow official `remotion-captions/transcribe-captions.md`. Run `npx remotion whisper transcribe public/<file> --output public/<source>.captions.json` for each source file. It writes word-level captions to that path (without `--output` it writes `<name>-captions.json` next to the input). No hand-written Node script is needed. Model and language options are in the official file. If the command can't run on this machine, switch to Route B.
+
+`@remotion/whisper-webgpu` is still the package for transcribing in the browser (e.g. inside a Remotion-based app), per the same official file. `@remotion/whisper-web` is deprecated.
 
 #### Route B: ElevenLabs Scribe
 
-Transcribe with Scribe v2 (`timestamps_granularity: "word"`) and convert with `elevenLabsTranscriptToCaptions()` from `@remotion/elevenlabs` (`npx remotion add @remotion/elevenlabs`). The script is in the `captions-workflow` rule.
+Transcribe with Scribe (`scribe_v3`, `timestamps_granularity: "word"`) and convert with `elevenLabsTranscriptToCaptions()` from `@remotion/elevenlabs` (`npx remotion add @remotion/elevenlabs`). The script is in the `captions-workflow` rule.
 - If `ELEVENLABS_API_KEY` isn't set, run `npx -y @elevenlabs/cli@latest onboard init` from the project root. Never ask for the key in chat.
 - It sends the audio to ElevenLabs and costs credits, so tell the user first.
 - It takes video files directly, auto-detects the language (or pass `language_code`), and accepts `keyterms` for names it might mishear (official `speech-to-text` skill).
-
-Don't use the ElevenLabs MCP `speech_to_text` tool: it returns plain text with no timestamps.
 
 ### 3. Present the Transcript
 

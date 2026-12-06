@@ -19,7 +19,7 @@ Ask the user:
 
 ### 2. Craft the Video Prompt
 
-Write a scene description, following Replicate's official `prompt-videos` skill for technique (it's model-agnostic, so it applies to Veo too). Cover the camera movement, the subject and its action, the setting, lighting and mood, and the speed.
+Write a scene description (technique in `skills/remotion-production/rules/video-generation.md`). Cover the camera movement, the subject and its action, the setting, lighting and mood, and the speed.
 
 **Good prompt examples:**
 - "Slow overhead crane shot of a modern city at golden hour, cars moving on the streets below, warm cinematic lighting."
@@ -32,37 +32,22 @@ For a video, also:
 - **No burned-in text or subtitles**, and negative space where titles go.
 - **Keep scenes consistent:** paste the same style block into every clip's prompt and keep one model for the whole video. See `skills/remotion-production/rules/video-generation.md`.
 
-### 3. Generate via remotion-media (default)
+### 3. Generate via Replicate (default)
 
-```
-Use remotion-media generate_video_from_text:
-- prompt: [crafted prompt]
-- output_name: clip-city-aerial
-- model: veo3_fast      # default; veo3 for finals
-- aspect_ratio: 16:9    # or 9:16 for shorts
-```
+It needs the bundled `replicate-mcp` server and your Replicate API token (Claude Code asks for it when you enable the plugin; Codex and Gemini CLI read `REPLICATE_API_TOKEN`).
 
-To animate a still instead (image-to-video):
-```
-Use remotion-media generate_video_from_image:
-- prompt: [how the image should move]
-- image_urls: [1 image URL to animate, or 2 to transition from first to last frame]
-- output_name: clip-animated-still
-```
-
-- The clip is saved to `public/<output_name>.mp4` in the directory your agent was launched from, so start your agent (Claude Code, Codex, Gemini CLI…) from the Remotion project root.
-- **`image_urls` must be public URLs** KIE can fetch, not files in `public/`. Reuse the KIE-hosted URL that `generate_image` returns (deleted after 14 days) or a Replicate output URL (valid 1 hour).
-- KIE's Veo clips run ~8 s at 720p, 16:9 or 9:16. Plan to trim.
-- **If a KIE video call fails, fall back to Replicate (step 4).** KIE's Veo depends on a preview Google is shutting down, so errors or empty results may be permanent; don't retry in a loop.
-
-### 4. Generate via Replicate (specific models, or when KIE fails)
-
-It needs the local `replicate-mcp` server with `REPLICATE_API_TOKEN`. Follow Replicate's official `find-models` and `run-models` skills:
-
-1. **Search, then read the schema.** `search_models` with `body: "image to video"` (or `"text to video"`), then `get_models` (`model_owner`, `model_name`) and `list_models_examples`. Durations, resolutions and image inputs differ per model, so use only inputs that exist in the schema.
+1. **Search, then read the schema.** `search_models` with `body: "text to video"` (or `"image to video"`), then `get_models` (`model_owner`, `model_name`) and `list_models_examples`. Durations, resolutions and image inputs differ per model, so use only inputs that exist in the schema.
 2. **Create the prediction.** Official models: `create_models_predictions`. Community models: `create_predictions` with `version: "owner/name:<version_id>"`. Don't use `Prefer: "wait"` for video.
 
 ```
+# Text-to-video draft with Veo 3.1 Fast (check the schema first)
+create_models_predictions:
+  model_owner: "google"
+  model_name: "veo-3.1-fast"
+  input:
+    prompt: "[crafted prompt]"
+    # duration, aspect ratio, resolution, audio: names and allowed values from the schema
+
 # Image-to-video with Kling v3 (check the schema first)
 create_models_predictions:
   model_owner: "kwaivgi"
@@ -81,17 +66,25 @@ mkdir -p public/footage
 curl -L -o public/footage/clip-[descriptive-name].mp4 "<output URL>"
 ```
 
-**Starting points, as of Oct 2026** (search and read the schema before calling):
-- **Quick default**: Veo 3.1 via remotion-media
-- **Image-to-video, cinematic**: Kling v3 (`kwaivgi/kling-v3-video`): `start_image`, optional `end_image`
-- **References (images, video)**: Seedance 2 (`bytedance/seedance-2.0`)
-- **Open-weights, cheaper**: Wan 2.7 (`wan-video/wan-2.7-t2v`, `wan-video/wan-2.7-i2v`)
+- Image inputs must be URLs. A still's Replicate output URL works directly while it's valid (1 hour), which is the easiest way to chain `/generate-image` into image-to-video.
 
-Ask for a duration that covers the scene plus about 1 s of handle, then trim in Remotion. See `skills/remotion-production/rules/replicate-models.md` and `rules/video-generation.md` for the full flow, durations and provider choice.
+**Starting points, as of Dec 2026** (search and read the schema before calling):
+- **Drafts**: Veo 3.1 Fast (`google/veo-3.1-fast`): text/image-to-video, with audio
+- **Finals**: Veo 3.1 (`google/veo-3.1`), or Kling v3 (`kwaivgi/kling-v3-video`) for cinematic image-to-video with `start_image` and optional `end_image`
+- **References (images, video)**: Seedance 2 (`bytedance/seedance-2.0`, `bytedance/seedance-2.0-fast`) or Kling v3 Omni (`kwaivgi/kling-v3-omni-video`)
+- **Longer or 1080p**: Wan 3 (`alibaba/wan-3`; up to 1080p / 30 s per Replicate's listing, verify the schema)
+- **Open-weights, cheaper**: Wan 2.7 (`wan-video/wan-2.7-t2v`, `wan-video/wan-2.7-i2v`)
+- **Fast**: MiniMax H3 Lite (`minimax/h3-lite`)
+
+Ask for a duration that covers the scene plus about 1 s of handle, then trim in Remotion. See `skills/remotion-production/rules/replicate-models.md` and `rules/video-generation.md` for the full flow, durations and model choice.
+
+### 4. Optional: cheap drafts via remotion-media (KIE)
+
+The `remotion-media` server (KIE.ai) is no longer bundled: it's unmaintained and has an open security report. If the user added it themselves for cheap drafts (opt-in commands in `rules/video-generation.md`), use `generate_video_from_text` (`prompt`, `output_name: clip-city-aerial`, `model: veo3_fast`, `aspect_ratio: 16:9` or `9:16`) or `generate_video_from_image` (`prompt`, `image_urls` with 1 image to animate or 2 for a first-to-last-frame transition, `output_name`). Clips land at `public/<output_name>.mp4`, run ~8 s at 720p, and `image_urls` must be public URLs. If a KIE call fails, use Replicate (step 3) instead of retrying in a loop.
 
 ### 5. Show Usage in Remotion
 
-Place the clip with `<Video>` from `@remotion/media` (`npx remotion add @remotion/media`). Trimming, looping, volume and cutting several clips together follow the official `remotion-markup` skill (embedding-videos.md, video-editing.md). The path is what changes per provider: remotion-media clips are at `public/<output_name>.mp4`, Replicate downloads at `public/footage/`.
+Place the clip with `<Video>` from `@remotion/media` (`npx remotion add @remotion/media`). Trimming, looping, volume and cutting several clips together follow the official `remotion-markup` skill (embedding-videos.md, video-editing.md). Replicate downloads are at `public/footage/`; clips from the optional remotion-media server are at `public/<output_name>.mp4`.
 
 ```tsx
 import { Video } from "@remotion/media";
@@ -99,9 +92,9 @@ import { staticFile, useVideoConfig } from "remotion";
 
 const { fps } = useVideoConfig();
 
-// remotion-media clip, trimmed to 3 s and starting 5 s into the scene
+// Replicate clip, trimmed to 3 s and starting 5 s into the scene
 <Video
-  src={staticFile("clip-city-aerial.mp4")}
+  src={staticFile("footage/clip-city-aerial.mp4")}
   from={5 * fps}
   trimBefore={1 * fps}
   durationInFrames={3 * fps}

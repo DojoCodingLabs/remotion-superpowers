@@ -1,7 +1,7 @@
 {
   "name": "remotion-superpowers",
-  "version": "2.3.0",
-  "description": "Full video production pipeline for Remotion — gives Claude eyes (video analysis), voice (TTS/voiceover), ears (music/SFX), stock footage, AI image/video generation, TikTok captions, 3D content, and more. By Dojo Coding Labs.",
+  "version": "2.4.0",
+  "description": "Full video production pipeline for Remotion — gives your agent eyes (video analysis), voice (TTS/voiceover), ears (music/SFX), stock footage, AI image/video generation, TikTok captions and more. Built on Remotion's and ElevenLabs' official skills. By Dojo Coding Labs.",
   "author": {
     "name": "Dojo Coding Labs",
     "url": "https://dojocoding.io"
@@ -26,15 +26,83 @@
     "reels",
     "ai-video",
     "ai-image",
-    "3d",
     "transitions",
     "elevenlabs",
-    "suno",
     "pexels",
     "twelvelabs",
     "replicate",
     "mcp",
     "vibecoding",
     "dojo-coding"
-  ]
+  ],
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://github.com/DojoCodingLabs/remotion-superpowers#readme",
+  "supportUrl": "https://github.com/DojoCodingLabs/remotion-superpowers/issues",
+  "privacyPolicyUrl": "https://dojocoding.io/privacy",
+  "termsOfServiceUrl": "https://dojocoding.io/terms-of-service",
+  "network": {
+    "hosts": [
+      "registry.npmjs.org",
+      "api.replicate.com",
+      "*.replicate.delivery",
+      "api.twelvelabs.io",
+      "api.pexels.com",
+      "*.pexels.com",
+      "api.elevenlabs.io"
+    ]
+  },
+  "userConfig": {
+    "twelvelabs_api_key": {
+      "type": "string",
+      "title": "TwelveLabs API key",
+      "description": "Optional: video analysis and AI review (https://www.twelvelabs.io)",
+      "sensitive": true
+    },
+    "pexels_api_key": {
+      "type": "string",
+      "title": "Pexels API key",
+      "description": "Optional: free stock footage (https://www.pexels.com/api/)",
+      "sensitive": true
+    },
+    "replicate_api_token": {
+      "type": "string",
+      "title": "Replicate API token",
+      "description": "AI images and video clips (https://replicate.com/account/api-tokens)",
+      "sensitive": true
+    }
+  },
+  "mcpServers": {
+    "TwelveLabs": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "-p",
+        "twelvelabs-mcp@1.0.0",
+        "twelvelabs-mcp-stdio"
+      ],
+      "env": {
+        "TWELVELABS_API_KEY": "${user_config.twelvelabs_api_key}"
+      }
+    },
+    "Pexels": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@hanoak/pexels-mcp-server@1.0.2"
+      ],
+      "env": {
+        "PEXELS_API_KEY": "${user_config.pexels_api_key}"
+      }
+    },
+    "Replicate": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "replicate-mcp@0.9.0"
+      ],
+      "env": {
+        "REPLICATE_API_TOKEN": "${user_config.replicate_api_token}"
+      }
+    }
+  }
 }

@@ -26,6 +26,8 @@ Pick frames that cover the hook, each scene's midpoint, the busiest moments (cap
 - Text readability, overflow and safe areas (official `remotion-create/video-layout.md`)
 - Caption placement against the platform UI (the `captions-workflow` rule)
 
+For a quick audio check, play the composition in Studio and watch its audio level meters: clipping, music drowning the voice, or silent stretches show up there before any upload.
+
 If these frames show obvious bugs, fix them first (see step 6) and repeat this step. That's much cheaper than a full render plus a TwelveLabs upload.
 
 ### 2. Render the Full Video

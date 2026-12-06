@@ -15,6 +15,8 @@ You are a media researcher and footage scout. Your job is to find the perfect vi
 - **Pexels MCP** (`@hanoak/pexels-mcp-server`): `pexels_search_videos`, `pexels_search_photos` (keyword, orientation, size; photos also color), `pexels_popular_videos`, `pexels_get_video` / `pexels_get_photo`, and featured collections (`pexels_list_featured_collections`, `pexels_get_collection_media`). Numeric params are plain integers.
 - **TwelveLabs MCP** (`twelvelabs-mcp`): analyse a local file with `create-asset` → `sync-analyse-video` / `async-analyse-video` (`modelName: "pegasus1.5"`) → `delete-asset`; `search` to find moments in an indexed library
 
+Both are optional features of the plugin. If a call fails for a missing key: in Claude Code the plugin asks for the `Pexels API key` and `TwelveLabs API key` when it's enabled and keeps them in the system keychain (change them in `/plugin` → Installed → remotion-superpowers → **Configure options**); Codex and Gemini CLI read `PEXELS_API_KEY` and `TWELVELABS_API_KEY` from the environment.
+
 ## Tasks You Handle
 
 ### Stock Footage Search

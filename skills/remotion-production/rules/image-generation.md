@@ -2,21 +2,28 @@
 
 ## Overview
 
-Generate custom images for Remotion projects. **KIE via remotion-media is the default**; Replicate covers specific models and KIE failures. Prompt-writing technique comes from Replicate's official `prompt-images` skill (model-agnostic, so it applies to KIE prompts too). This file keeps what's specific to video: provider choice, frame sizes, and consistency across scenes.
+Generate custom images for Remotion projects. **Replicate is the default** (the bundled `replicate-mcp` server); KIE via the optional remotion-media server is an add-on for cheap drafts. This file covers prompt technique and what's specific to video: model choice, frame sizes, and consistency across scenes.
 
 ## Provider Decision Matrix
 
-| Need | Provider | Model (as of Oct 2026) | Why |
+| Need | Provider | Model (as of Dec 2026) | Why |
 |---|---|---|---|
-| Background, thumbnail, most stills | remotion-media `generate_image` | Nano Banana Pro | Simplest, auto-saves to `public/` |
+| Background, thumbnail, most stills | Replicate | Nano Banana Pro (`google/nano-banana-pro`) | Default; good with text and edits |
+| Fast drafts | Replicate | Nano Banana 2 (`google/nano-banana-2`) | Quicker, cheaper iterations |
 | Photoreal or several reference images | Replicate | FLUX.2 Pro / Max | `input_images[]` multi-reference |
-| Text in image (logos, titles) | Replicate | Ideogram v3 Quality / Turbo | Typography specialist |
+| Text in image (logos, titles) | Replicate | Ideogram v3 tiers | Typography specialist |
 | Edit from one reference | Replicate | FLUX Kontext Pro | Takes a single `input_image` |
 | Real-world scene | Pexels MCP | N/A (real photos) | Free, instant, no generation |
 
-For Replicate, search with `search_models` and read the model's input schema (`get_models` / `list_models_examples`) before calling; see `replicate-models.md`.
+Search with `search_models` and read the model's input schema (`get_models` / `list_models_examples`) before calling; see `replicate-models.md` for the create → `get_predictions` → download flow.
 
-### remotion-media call
+### Optional: remotion-media (KIE) for cheap drafts
+
+The `remotion-media` server is no longer bundled (unmaintained, with an open security report). To use it for drafts, add it yourself:
+
+- Claude Code: `claude mcp add remotion-media -e KIE_API_KEY=your_key -- npx -y remotion-media-mcp@1.2.2`
+- Codex: `codex mcp add remotion-media --env KIE_API_KEY=your_key -- npx -y remotion-media-mcp@1.2.2`
+- Gemini CLI: `gemini mcp add remotion-media npx -y remotion-media-mcp@1.2.2 -e KIE_API_KEY=your_key`
 
 ```
 generate_image:
@@ -24,14 +31,22 @@ generate_image:
   output_name: "img-hero"      # saved as public/img-hero.png
   aspect_ratio: "16:9"         # the default is 1:1, so always pass it
   resolution: "2K"             # default 1K; use 2K+ for 1080p compositions
-  image_urls: ["https://..."]  # optional style/subject references, up to 8, public URLs only
+  image_urls: ["https://..."]  # optional references, up to 8, public URLs only
 ```
 
-`image_urls` must be public URLs KIE can fetch, not files in `public/`. The `imageUrl` that `generate_image` returns is hosted by KIE and deleted after 14 days, so reuse it soon or re-host it.
+`image_urls` must be public URLs KIE can fetch, not files in `public/`. Never use its subtitles tool. Regenerate finals on Replicate.
 
 ## Prompt Engineering
 
-Follow the official `prompt-images` skill for technique: full sentences rather than keyword lists, named subjects, photographic and lighting vocabulary, text rendering, editing. What we add:
+Technique that works across current image models:
+
+- **Full sentences, not keyword lists.** Describe the image as you would to a photographer or illustrator.
+- **Name the subject precisely** (what, how many, where in the frame) before style.
+- **Use photographic and lighting vocabulary**: lens ("35mm", "macro"), angle ("low angle", "overhead"), light ("golden hour", "soft window light", "rim light").
+- **Text in the image**: put the exact words in quotes and say where they go; use a typography model (Ideogram) when it matters.
+- **Edits**: say what to change and what to keep ("keep the subject and lighting, replace the background with...").
+
+What we add for video:
 
 ### Prompt Anatomy
 
@@ -54,7 +69,7 @@ Cover these components, in this order, written as natural sentences:
 A video is a set of images that must look like one piece:
 
 - Write one **style block** (style, lighting, palette, lens) and paste it verbatim at the end of every scene's prompt. Change only the subject and action.
-- For a recurring character or product, repeat the same description word for word, and pass the first good image as a reference (`image_urls` on KIE, the schema's reference input on Replicate).
+- For a recurring character or product, repeat the same description word for word, and pass the first good image as a reference (the schema's reference input on Replicate, `image_urls` on KIE).
 - Keep one provider and one model for the whole video; mixing models changes the look.
 - Generate all scenes before building, then line them up in Studio and regenerate the outlier.
 
@@ -84,8 +99,8 @@ Always match the image aspect ratio to your Remotion composition's dimensions. O
 
 ### Where the files land
 
-- **remotion-media** `generate_image` writes `public/<output_name>.png`. Put the type in the name: `output_name: "img-hero"` becomes `staticFile("img-hero.png")`.
 - **Replicate** (the prediction's `output` URL, after `get_predictions` reports `succeeded`) and **Pexels** return URLs. Download them yourself: `mkdir -p public/images && curl -L -o public/images/img-hero.png "<url>"`, then `staticFile("images/img-hero.png")`. Replicate URLs expire after 1 hour.
+- **remotion-media** (optional) `generate_image` writes `public/<output_name>.png`: `output_name: "img-hero"` becomes `staticFile("img-hero.png")`.
 
 ### Placing images
 
@@ -101,7 +116,7 @@ export const KenBurns: React.FC = () => {
   return (
     <CanvasImage
       name="Hero still"
-      src={staticFile("img-hero.png")}
+      src={staticFile("images/img-hero.png")}
       style={{
         width: "100%",
         height: "100%",
@@ -129,7 +144,7 @@ export const KenBurns: React.FC = () => {
 1. **Match aspect ratio to composition** — generating 1:1 images for a 16:9 video wastes quality
 2. **Generate at or above target resolution** — upscaling degrades quality
 3. **Use descriptive, typed filenames** — `img-hero-office-golden-hour` not `image1`
-4. **Follow the asset convention** — `generate_image` saves to `public/img-<name>.png`; images you download (Replicate, Pexels) go to `public/images/`
+4. **Follow the asset convention** — images you download (Replicate, Pexels) go to `public/images/`; the optional remotion-media `generate_image` saves to `public/img-<name>.png`
 5. **Try stock first for real-world scenes** — AI still struggles with hands, text, and specific objects
 6. **Iterate on prompts** — generate 2-3 variations, pick the best one
 7. **Keep one style block across scenes** — consistency beats individually perfect images

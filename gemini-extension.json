@@ -1,25 +1,8 @@
 {
   "name": "remotion-superpowers",
-  "version": "2.3.0",
-  "description": "Full video production pipeline for Remotion — gives Claude eyes (video analysis), voice (TTS/voiceover), ears (music/SFX), stock footage, AI image/video generation, TikTok captions, 3D content, and more. By Dojo Coding Labs.",
+  "version": "2.4.0",
+  "description": "Full video production pipeline for Remotion — gives your agent eyes (video analysis), voice (TTS/voiceover), ears (music/SFX), stock footage, AI image/video generation, TikTok captions and more. Built on Remotion's and ElevenLabs' official skills. By Dojo Coding Labs.",
   "mcpServers": {
-    "ElevenLabs": {
-      "command": "uvx",
-      "args": [
-        "elevenlabs-mcp==0.12.2"
-      ],
-      "env": {
-        "ELEVENLABS_MCP_BASE_PATH": "./public",
-        "ELEVENLABS_MCP_OUTPUT_MODE": "files"
-      }
-    },
-    "remotion-media": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "remotion-media-mcp@1.2.2"
-      ]
-    },
     "TwelveLabs": {
       "command": "npx",
       "args": [
@@ -52,26 +35,20 @@
       "sensitive": true
     },
     {
-      "name": "KIE API key",
-      "description": "AI images and video clips; optional cheap audio drafts (https://kie.ai)",
-      "envVar": "KIE_API_KEY",
-      "sensitive": true
-    },
-    {
       "name": "TwelveLabs API key",
-      "description": "Video analysis and AI review (https://www.twelvelabs.io)",
+      "description": "Optional: video analysis and AI review (https://www.twelvelabs.io)",
       "envVar": "TWELVELABS_API_KEY",
       "sensitive": true
     },
     {
       "name": "Pexels API key",
-      "description": "Free stock footage (https://www.pexels.com/api/)",
+      "description": "Optional: free stock footage (https://www.pexels.com/api/)",
       "envVar": "PEXELS_API_KEY",
       "sensitive": true
     },
     {
       "name": "Replicate API token",
-      "description": "Optional: extra AI image/video models (https://replicate.com)",
+      "description": "AI images and video clips (https://replicate.com/account/api-tokens)",
       "envVar": "REPLICATE_API_TOKEN",
       "sensitive": true
     }

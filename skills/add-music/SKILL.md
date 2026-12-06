@@ -43,9 +43,7 @@ const music = [
 
 Don't name artists, bands or song lyrics in the prompt; Eleven Music rejects them and suggests a rewording.
 
-**Alternatives:**
-- The **ElevenLabs MCP** `compose_music` tool is deprecated (archived upstream) but still ships for quick interactive one-offs. It writes into `public/`; rename its output to `music-bg.mp3`.
-- **KIE `generate_music`** (remotion-media, Suno) for cheap drafts: `prompt`, `output_name: music-bg`, `instrumental: true`. Suno and the other KIE-resold models aren't licensed by their owners through KIE. Use KIE audio for drafts and internal work, and generate final commercial audio with ElevenLabs.
+**Drafts (optional add-on):** if you added the optional remotion-media server, its **KIE `generate_music`** tool (Suno) makes cheap drafts: `prompt`, `output_name: music-bg`, `instrumental: true`. Suno and the other KIE-resold models aren't licensed by their owners through KIE. Use KIE audio for drafts and internal work, and generate final commercial audio with ElevenLabs.
 
 ### 3. Wire into Composition
 
@@ -75,7 +73,7 @@ If the project has a voiceover, implement volume ducking — lower music to 0.1 
 
 ### 5. Preview in Studio
 
-If Studio isn't running, start it with `npx remotion studio` (or `--no-open` with an in-app browser, then open the URL it prints). Ask the user to listen there. Don't render unless they ask for an MP4.
+If Studio isn't running, start it with `npx remotion studio` (or `--no-open` with an in-app browser, then open the URL it prints). Ask the user to listen there; Studio's audio level meters show whether the music sits under the voice. Don't render unless they ask for an MP4.
 
 Offer adjustments:
 - Volume too loud/quiet?

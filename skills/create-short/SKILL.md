@@ -22,7 +22,7 @@ You are creating a short-form vertical video optimized for TikTok, Instagram Ree
 
 ### Phase 0: Project and Preview
 
-1. Use the existing Remotion project, or scaffold one exactly as official `remotion-create` says (`npx create-video@latest --yes --blank --no-tailwind`, after inspecting the folder).
+1. Use the existing Remotion project, or scaffold one exactly as official `remotion-create` says (`npx create-video@latest --yes --blank --no-tailwind`, after inspecting the folder). It installs the dependencies itself; adding `--skills` also installs Remotion's official skills without a prompt.
 2. As soon as it runs, start Studio and keep it open: `npx remotion studio` (or `npx remotion studio --no-open` with an in-app browser). Open the exact URL it prints, then `/<composition-id>` once the composition exists.
 
 ### Phase 1: Concept (Keep It Simple)
@@ -58,7 +58,7 @@ Write a TIGHT script — every word must earn its place in a short. Generate one
 ```
 text-to-speech (official skill):
 - text: [short, punchy hook line — no filler words]
-- voice: [an energetic voice ID]
+- voice: [an energetic voice ID, picked from the account's voice list; never from memory]
 - model: eleven_v4
 → public/vo-hook.mp3
 ```
@@ -80,7 +80,7 @@ music (official skill):
 - "dark cinematic bass, dramatic tension, no vocals, short form"
 - "chill lofi beat for educational content, relaxed, no vocals"
 
-Eleven Music is cleared for commercial use on paid plans. For quick drafts you can use remotion-media's `generate_speech` / `generate_music` (KIE) with the same `output_name`s, but Suno and the other KIE-resold models aren't licensed by their owners through KIE. Use KIE audio for drafts and internal work, and generate final commercial audio with ElevenLabs.
+Eleven Music is cleared for commercial use on paid plans. If you added the optional remotion-media server, its `generate_speech` / `generate_music` (KIE) can sketch quick drafts with the same `output_name`s, but Suno and the other KIE-resold models aren't licensed by their owners through KIE. Use KIE audio for drafts and internal work, and generate final commercial audio with ElevenLabs.
 
 ### Phase 3: Source Visuals
 
@@ -92,15 +92,20 @@ Use Pexels pexels_search_videos:
 - size: medium           (Full HD is enough for 1080x1920)
 - per_page: 5
 ```
-Get the renditions with `pexels_get_video` (`id`) and download the closest one into `public/footage/` (`mkdir -p public/footage`, then `curl -L -o`). Download only the clips you'll use. Pexels doesn't require attribution, but it's appreciated.
+Get the renditions with `pexels_get_video` (`id`) and download the closest one into `public/footage/stock-<name>.mp4` (`mkdir -p public/footage`, then `curl -L -o`). Download only the clips you'll use. Pexels doesn't require attribution, but it's appreciated.
 
-Or generate images/clips with `aspect_ratio: "9:16"`:
+Or generate images/clips on Replicate (the `replicate-models` rule):
 ```
-Use remotion-media generate_image / generate_video_from_text (or generate_video_from_image to animate an image; image_urls must be public URLs)
-- output_name: img-hook / clip-body1 / ...
-- aspect_ratio: 9:16
+search_models → read the schema with get_models → create_models_predictions
+- image: google/nano-banana-pro (drafts: google/nano-banana-2)
+- clip:  google/veo-3.1-fast for drafts, google/veo-3.1 or kwaivgi/kling-v3-video for finals
+- the schema's aspect-ratio input set to 9:16
+→ poll get_predictions, then curl -L -o within the hour:
+  public/images/img-hook.png, public/footage/clip-body1.mp4, ...
 ```
-If a KIE call fails, fall back to Replicate (the `replicate-models` rule: `search_models`, read the schema with `get_models`, `create_models_predictions`, download into `public/images/` or `public/footage/`).
+Always search and read the schema first; the model IDs above are starting points. To animate an image, pass its output URL (still valid for an hour) as the clip model's image input.
+
+**Optional add-on:** if you added the optional remotion-media server (KIE), `generate_image` / `generate_video_from_text` / `generate_video_from_image` make cheap drafts with `output_name: img-hook` / `clip-body1` and `aspect_ratio: 9:16` (`image_urls` must be public URLs). Regenerate finals on Replicate.
 
 ### Phase 4: Build the Composition Live
 
@@ -121,9 +126,9 @@ Build each part while Studio is open, so the user sees the hook as soon as it ex
 
 Captions are MANDATORY for shorts. Use the same workflow as `/add-captions`:
 
-1. Transcribe each voiceover file with the official word-level flow (`remotion-captions/transcribe-captions.md`, `@remotion/whisper-webgpu`). Without a usable GPU, use ElevenLabs Scribe instead (official `speech-to-text` skill, `scribe_v2` with word timestamps) and convert it to `Caption[]` with `elevenLabsTranscriptToCaptions()` from `@remotion/elevenlabs` (https://www.remotion.dev/docs/elevenlabs). Both give word-level timing, so the TikTok styles still work.
-2. Copy the official caption element for the chosen style (Popping Word Captions for TikTok bold) and put one inside each scene, next to that scene's voiceover, with the captions inlined (official `display-captions.md`)
-3. Apply the TikTok preset from the `captions-workflow` rule: bold, high contrast, highlight color
+1. Transcribe each voiceover file with the official word-level flow (`remotion-captions/transcribe-captions.md`, `npx remotion whisper transcribe public/<file> --output public/<source>.captions.json`). If local transcription can't run, use ElevenLabs Scribe instead (official `speech-to-text` skill, `scribe_v3` with word timestamps) and convert it to `Caption[]` with `elevenLabsTranscriptToCaptions()` from `@remotion/elevenlabs` (https://www.remotion.dev/docs/elevenlabs). Both give word-level timing, so the TikTok styles still work.
+2. Install the official caption element for the chosen style (Popping Word Captions for TikTok bold) with `npx remotion elements use https://www.remotion.dev/elements/captions/<element>/ --composition <id> --yes`, and put one `Interactive.create()` component inside each scene, next to that scene's voiceover, with the captions inlined (official `display-captions.md`). Don't edit the generated `.element.tsx` file
+3. Apply the TikTok preset from the `captions-workflow` rule through the element's props or our own wrapper: bold, high contrast, highlight color
 4. Place it 15-25% up from the bottom, clear of the platform UI
 
 ### Phase 6: Review in Studio, Render on Request
