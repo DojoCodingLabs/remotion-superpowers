@@ -1,0 +1,116 @@
+{
+  "referrers": [
+    {
+      "referrer": "github.com",
+      "count": 212,
+      "uniques": 172
+    },
+    {
+      "referrer": "Google",
+      "count": 99,
+      "uniques": 84
+    },
+    {
+      "referrer": "t.co",
+      "count": 20,
+      "uniques": 20
+    },
+    {
+      "referrer": "chatgpt.com",
+      "count": 20,
+      "uniques": 1
+    },
+    {
+      "referrer": "hasansamarslan.com",
+      "count": 17,
+      "uniques": 12
+    },
+    {
+      "referrer": "Bing",
+      "count": 14,
+      "uniques": 9
+    },
+    {
+      "referrer": "yandex.ru",
+      "count": 4,
+      "uniques": 4
+    },
+    {
+      "referrer": "search.brave.com",
+      "count": 3,
+      "uniques": 3
+    },
+    {
+      "referrer": "l.threads.com",
+      "count": 3,
+      "uniques": 2
+    },
+    {
+      "referrer": "instagram.com",
+      "count": 2,
+      "uniques": 2
+    }
+  ],
+  "paths": [
+    {
+      "path": "/DojoCodingLabs/remotion-superpowers",
+      "title": "Overview",
+      "count": 838,
+      "uniques": 625
+    },
+    {
+      "path": "/dojocodinglabs/remotion-superpowers",
+      "title": "Overview",
+      "count": 183,
+      "uniques": 135
+    },
+    {
+      "path": "/DojoCodingLabs/remotion-superpowers/tree/main",
+      "title": "/tree/main",
+      "count": 19,
+      "uniques": 17
+    },
+    {
+      "path": "/DojoCodingLabs/remotion-superpowers/tree/main/skills",
+      "title": "/tree/main/skills",
+      "count": 19,
+      "uniques": 17
+    },
+    {
+      "path": "/DojoCodingLabs/remotion-superpowers/blob/main/README.md",
+      "title": "/blob/main/README.md",
+      "count": 16,
+      "uniques": 13
+    },
+    {
+      "path": "/DojoCodingLabs/remotion-superpowers/tree/main/.claude-plugin",
+      "title": "/tree/main/.claude-plugin",
+      "count": 14,
+      "uniques": 8
+    },
+    {
+      "path": "/DojoCodingLabs/remotion-superpowers/blob/main/gemini-extension.json",
+      "title": "/blob/main/gemini-extension.json",
+      "count": 13,
+      "uniques": 12
+    },
+    {
+      "path": "/DojoCodingLabs/remotion-superpowers/tree/main/.codex-plugin",
+      "title": "/tree/main/.codex-plugin",
+      "count": 9,
+      "uniques": 7
+    },
+    {
+      "path": "/DojoCodingLabs/remotion-superpowers/tree/main/skills/remotion-production",
+      "title": "/tree/main/skills/remotion-production",
+      "count": 9,
+      "uniques": 6
+    },
+    {
+      "path": "/DojoCodingLabs/remotion-superpowers/blob/main/.codex-plugin/plugin.json",
+      "title": "/blob/main/.codex-plugin/plugin.json",
+      "count": 9,
+      "uniques": 4
+    }
+  ]
+}
