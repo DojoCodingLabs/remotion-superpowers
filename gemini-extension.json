@@ -1,7 +1,7 @@
 {
   "name": "remotion-superpowers",
   "version": "2.4.0",
-  "description": "Full video production pipeline for Remotion — gives your agent eyes (video analysis), voice (TTS/voiceover), ears (music/SFX), stock footage, AI image/video generation, TikTok captions and more. Built on Remotion's and ElevenLabs' official skills. By Dojo Coding Labs.",
+  "description": "Full video production pipeline for Remotion \u2014 gives your agent eyes (video analysis), voice (TTS/voiceover), ears (music/SFX), stock footage, AI image/video generation, TikTok captions and more. Built on Remotion's and ElevenLabs' official skills. By Dojo Coding Labs.",
   "mcpServers": {
     "TwelveLabs": {
       "command": "npx",
@@ -50,6 +50,12 @@
       "name": "Replicate API token",
       "description": "AI images and video clips (https://replicate.com/account/api-tokens)",
       "envVar": "REPLICATE_API_TOKEN",
+      "sensitive": true
+    },
+    {
+      "name": "ImagineArt API key",
+      "description": "Optional: AI images and video clips (https://platform.imagine.art)",
+      "envVar": "IMAGINE_API_KEY",
       "sensitive": true
     }
   ]

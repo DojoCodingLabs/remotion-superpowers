@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **ImagineArt as an optional second provider for AI images and clips**, next to the Replicate default. No MCP server: `scripts/imagineart.mjs` submits, polls and downloads into `public/`, reading the key from `IMAGINE_API_KEY` (Claude Code: the new "ImagineArt API key" plugin option; Gemini asks on install). It checks the model and inputs against the live catalog before submitting, so new models work without a plugin update. Defaults: `imagineart-2.0` for images, `seedance-2.5` for clips. Guide: `skills/remotion-production/rules/imagineart-models.md`.
+
 ## 2.4.0
 
 ### Changed

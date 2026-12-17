@@ -25,7 +25,7 @@ Remotion maintains the 14 official Agent Skills (`remotion-best-practices` and i
 | Concern | Follow |
 |---|---|
 | Voiceover, sound effects, music | **Official ElevenLabs skills**: a small SDK script in the project that writes to `public/` with this skill's names. Defaults: `eleven_v4` (speech), `eleven_text_to_sound_v3` (SFX), `music_v2_5` (music). Official `remotion-markup/audio.md` covers placing the files and measuring them in `calculateMetadata`. |
-| Images and AI clips | **This skill**: Replicate (`rules/replicate-models.md`); KIE via `remotion-media` only if the user added that optional server for cheap drafts |
+| Images and AI clips | **This skill**: Replicate (`rules/replicate-models.md`); ImagineArt (`rules/imagineart-models.md`) if the user has a key; KIE via `remotion-media` only if the user added that optional server for cheap drafts |
 | Stock footage, footage analysis, AI review | **This skill**: Pexels and TwelveLabs MCP tools |
 | Remotion markup: components, imports, timing props, animation, effects, transitions, fonts | **Official** `remotion-markup` |
 | Project scaffolding | **Official** `remotion-create` |
@@ -50,6 +50,10 @@ If a code snippet here ever disagrees with the official skills, the official ski
 - Output URLs expire after 1 hour: download right away with `curl -L -o public/images/<name>.png <url>` (clips into `public/footage/`).
 
 These tools return URLs, not durations. Measure durations as the official `remotion-multimedia` skill shows.
+
+### ImagineArt (optional: images and clips)
+- No MCP server. The bundled `scripts/imagineart.mjs` submits, polls and downloads, reading the key from `IMAGINE_API_KEY` (Claude Code: the "ImagineArt API key" plugin option).
+- It checks the model and inputs against the live catalog (`GET https://api.imagine.art/v1/models`) before submitting, so new models work without a plugin update. Defaults: `imagineart-2.0` for images, `seedance-2.5` for clips. See `rules/imagineart-models.md`.
 
 ### remotion-media (optional add-on: KIE drafts)
 Not bundled. Only if the user added it (commands in the `setup-guide` skill): `generate_image`, `generate_video_from_text`, `generate_video_from_image` (`image_urls` must be public URLs), and `generate_speech`, `generate_music`, `generate_sound_effect` for **audio drafts only** (KIE-resold models aren't licensed by their owners through KIE). It's unmaintained with an open security report; don't use its subtitles tool.
@@ -85,6 +89,7 @@ Read the rule that matches the task:
 - `rules/image-generation.md`: image prompts and provider choice (Replicate, Pexels, optional KIE)
 - `rules/video-generation.md`: clip prompts, provider choice, image-to-video pipeline
 - `rules/replicate-models.md`: Replicate model shortlist and the search → schema → predict → download workflow
+- `rules/imagineart-models.md`: optional ImagineArt provider, live catalog, submit → poll → download via `scripts/imagineart.mjs`
 - `rules/captions-workflow.md`: TikTok-style caption presets on top of the official captions flow
 - `rules/animation-presets.md`: text-animation recipes in the official markup style
 - `rules/data-visualization.md`: animated charts, dashboards and counters

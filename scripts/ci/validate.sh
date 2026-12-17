@@ -239,11 +239,12 @@ for name in set(inline) & set(mcp):
         elif not options.get(m.group(1), {}).get("sensitive"):
             errors.append("%s: userConfig option %s is missing or not sensitive" % (name, m.group(1)))
 
-# Gemini asks for every key the servers need, plus ELEVENLABS_API_KEY for the audio script.
+# Gemini asks for every key the servers need, plus ELEVENLABS_API_KEY and
+# IMAGINE_API_KEY for the scripts that read them.
 gem_keys = {s["envVar"] for s in gemini.get("settings", [])}
-mcp_keys = {k for s in mcp.values() for k in s.get("env_vars", [])} | {"ELEVENLABS_API_KEY"}
+mcp_keys = {k for s in mcp.values() for k in s.get("env_vars", [])} | {"ELEVENLABS_API_KEY", "IMAGINE_API_KEY"}
 if gem_keys != mcp_keys:
-    errors.append("gemini settings envVars %s != .mcp.json env_vars + ELEVENLABS_API_KEY %s" % (sorted(gem_keys), sorted(mcp_keys)))
+    errors.append("gemini settings envVars %s != .mcp.json env_vars + script keys %s" % (sorted(gem_keys), sorted(mcp_keys)))
 
 # Codex directory limits.
 iface = codex.get("interface", {})
