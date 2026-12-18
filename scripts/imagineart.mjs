@@ -47,11 +47,21 @@ export function checkInput(model, kind, input) {
   }
   for (const field of model.inputs) {
     const value = input[field.name];
-    if (field.required && (value === undefined || value === "")) {
+    if (field.required && (value === undefined || value === "" || (Array.isArray(value) && value.length === 0))) {
       throw new Error(`${model.id} needs "${field.name}"`);
     }
+    if (Array.isArray(value) && field.max_items && value.length > field.max_items) {
+      throw new Error(`${model.id} ${field.name} takes at most ${field.max_items} items`);
+    }
     if (value !== undefined && field.values && !field.values.includes(value)) {
-      throw new Error(`${model.id} ${field.name} must be one of: ${field.values.join(", ")}`);
+      // The catalog spells enums its own way (Seedance resolution is
+      // "720P", Kling duration is the string "5"): send its spelling when
+      // the value matches apart from case or type.
+      const match = field.values.find((v) => String(v).toLowerCase() === String(value).toLowerCase());
+      if (match === undefined) {
+        throw new Error(`${model.id} ${field.name} must be one of: ${field.values.join(", ")}`);
+      }
+      input[field.name] = match;
     }
   }
 }
@@ -63,13 +73,24 @@ async function api(base, key, path, init = {}) {
     signal: AbortSignal.timeout(60_000),
   });
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(`ImagineArt ${init.method ?? "GET"} ${path} failed (${res.status}): ${JSON.stringify(body).slice(0, 300)}`);
-  return body.data ?? body;
+  if (!res.ok) {
+    const detail = JSON.stringify(body).split(key).join("[redacted]").slice(0, 300);
+    const error = new Error(`ImagineArt ${init.method ?? "GET"} ${path} failed (${res.status}): ${detail}`);
+    error.status = res.status;
+    throw error;
+  }
+  return body.data !== undefined && body.pagination === undefined ? body.data : body;
 }
 
 export async function generate(opts, { base, key, fetchImpl = fetch, sleep, pollMs, timeoutMs = 600_000 } = {}) {
-  const catalog = await api(base, key, "/models?limit=100");
-  const models = Array.isArray(catalog) ? catalog : catalog.data;
+  const models = [];
+  let cursor;
+  for (let page = 0; page < 10; page++) {
+    const catalog = await api(base, key, `/models?limit=100${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`);
+    models.push(...(Array.isArray(catalog) ? catalog : catalog.data ?? []));
+    cursor = catalog.pagination?.has_more ? catalog.pagination.next_cursor : undefined;
+    if (!cursor) break;
+  }
   const model = models.find((m) => m.id === opts.model);
   if (!model) throw new Error(`unknown model "${opts.model}", see GET ${base}/models`);
   checkInput(model, opts.kind, opts.input);
@@ -84,7 +105,13 @@ export async function generate(opts, { base, key, fetchImpl = fetch, sleep, poll
   while (generation.status !== "completed" && generation.status !== "failed") {
     if (Date.now() > deadline) throw new Error(`generation ${generation.id} still ${generation.status} after ${timeoutMs / 1000}s`);
     await wait(interval);
-    generation = await api(base, key, `/generations/${generation.id}/status`);
+    try {
+      generation = await api(base, key, `/generations/${generation.id}/status`);
+    } catch (err) {
+      // A transient poll failure must not lose a generation that is
+      // already running (and paid for) upstream; keep polling to deadline.
+      if (err.status !== 429 && !(err.status >= 500)) throw err;
+    }
   }
   if (generation.status === "failed") throw new Error(`generation ${generation.id} failed: ${generation.error ?? "no error detail"}`);
   const outputs = opts.kind === "image" ? generation.images : generation.videos;

@@ -104,8 +104,8 @@ echo 'export PEXELS_API_KEY=your-key-here' >> ~/.zshrc
 - **Codex:**
 
 ```bash
-export IMAGINE_API_KEY=<redacted>
-echo 'export IMAGINE_API_KEY=<redacted>
+export IMAGINE_API_KEY=your-key-here
+echo 'export IMAGINE_API_KEY=your-key-here
 ```
 
 **Pricing:** pay per result, from $0.015 an image; failed generations are refunded. Live prices: `GET https://api.imagine.art/v1/cost`.
