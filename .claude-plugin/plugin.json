@@ -31,6 +31,7 @@
     "pexels",
     "twelvelabs",
     "replicate",
+    "imagineart",
     "mcp",
     "vibecoding",
     "dojo-coding"
@@ -48,7 +49,8 @@
       "api.twelvelabs.io",
       "api.pexels.com",
       "*.pexels.com",
-      "api.elevenlabs.io"
+      "api.elevenlabs.io",
+      "api.imagine.art"
     ]
   },
   "userConfig": {
@@ -68,6 +70,12 @@
       "type": "string",
       "title": "Replicate API token",
       "description": "AI images and video clips (https://replicate.com/account/api-tokens)",
+      "sensitive": true
+    },
+    "imagine_api_key": {
+      "type": "string",
+      "title": "ImagineArt API key",
+      "description": "Optional: AI images and video clips (https://platform.imagine.art)",
       "sensitive": true
     }
   },

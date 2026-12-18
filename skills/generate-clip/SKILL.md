@@ -78,11 +78,23 @@ curl -L -o public/footage/clip-[descriptive-name].mp4 "<output URL>"
 
 Ask for a duration that covers the scene plus about 1 s of handle, then trim in Remotion. See `skills/remotion-production/rules/replicate-models.md` and `rules/video-generation.md` for the full flow, durations and model choice.
 
-### 4. Optional: cheap drafts via remotion-media (KIE)
+### 4. Optional: ImagineArt
+
+If the user has an ImagineArt key (`IMAGINE_API_KEY`, or the Claude Code plugin option), the bundled script generates and downloads in one step. Default model `seedance-2.5`; `kling-4.5` for cinematic clips, `kling-4.5-frames` to animate a still, `imagineart-frame-1.0` for a talking avatar from a portrait plus audio.
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT:-.}/scripts/imagineart.mjs" video \
+  --prompt "[crafted prompt]" --duration 5 --aspect-ratio 16:9 \
+  --out public/footage/clip-[descriptive-name].mp4
+```
+
+The script checks the model and inputs against the live catalog before submitting. Full guide: `skills/remotion-production/rules/imagineart-models.md`.
+
+### 5. Optional: cheap drafts via remotion-media (KIE)
 
 The `remotion-media` server (KIE.ai) is no longer bundled: it's unmaintained and has an open security report. If the user added it themselves for cheap drafts (opt-in commands in `rules/video-generation.md`), use `generate_video_from_text` (`prompt`, `output_name: clip-city-aerial`, `model: veo3_fast`, `aspect_ratio: 16:9` or `9:16`) or `generate_video_from_image` (`prompt`, `image_urls` with 1 image to animate or 2 for a first-to-last-frame transition, `output_name`). Clips land at `public/<output_name>.mp4`, run ~8 s at 720p, and `image_urls` must be public URLs. If a KIE call fails, use Replicate (step 3) instead of retrying in a loop.
 
-### 5. Show Usage in Remotion
+### 6. Show Usage in Remotion
 
 Place the clip with `<Video>` from `@remotion/media` (`npx remotion add @remotion/media`). Trimming, looping, volume and cutting several clips together follow the official `remotion-markup` skill (embedding-videos.md, video-editing.md). Replicate downloads are at `public/footage/`; clips from the optional remotion-media server are at `public/<output_name>.mp4`.
 
@@ -104,7 +116,7 @@ const { fps } = useVideoConfig();
 />
 ```
 
-### 6. Combine with Other Assets
+### 7. Combine with Other Assets
 
 AI-generated clips work great when layered:
 - Use as backgrounds behind text overlays

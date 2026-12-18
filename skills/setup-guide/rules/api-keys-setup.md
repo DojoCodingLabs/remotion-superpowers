@@ -6,7 +6,8 @@
 | 2 | Replicate | `Replicate API token` | `REPLICATE_API_TOKEN` | Required | AI images and clips (the default path) |
 | 3 | TwelveLabs | `TwelveLabs API key` | `TWELVELABS_API_KEY` | Optional | Footage analysis and AI review of renders |
 | 4 | Pexels | `Pexels API key` | `PEXELS_API_KEY` | Optional | Free stock photos and videos |
-| 5 | KIE | (add-on) | `KIE_API_KEY` | Optional add-on | Cheap image, clip and audio drafts via the `remotion-media` server, not bundled |
+| 5 | ImagineArt | `ImagineArt API key` | `IMAGINE_API_KEY` | Optional | AI images and clips, second provider next to Replicate |
+| 6 | KIE | (add-on) | `KIE_API_KEY` | Optional add-on | Cheap image, clip and audio drafts via the `remotion-media` server, not bundled |
 
 Where the keys go:
 - **Claude Code:** the plugin asks for the TwelveLabs, Pexels and Replicate keys when it's enabled and stores them in the system keychain. To change one: `/plugin` → Installed → remotion-superpowers → **Configure options**. Shell environment variables aren't read for these three.
@@ -92,7 +93,26 @@ echo 'export PEXELS_API_KEY=your-key-here' >> ~/.zshrc
 
 ---
 
-## 5. KIE API Key (Optional add-on)
+## 5. ImagineArt API Key (Optional)
+
+**What it provides:** AI images and clips through `scripts/imagineart.mjs`, which submits, polls and downloads into `public/`. One key reaches ImagineArt's own models (`imagineart-2.0`, `imagineart-2.0-edit`, `imagineart-frame-1.0` avatar) plus partner models like Seedance and Kling. The script checks each model against the live catalog before submitting. Guide: `skills/remotion-production/rules/imagineart-models.md`.
+
+**How to get it:** https://platform.imagine.art → create an account → API keys.
+
+- **Claude Code:** enter it as `ImagineArt API key` in Configure options.
+- **Gemini CLI:** prompted when the extension is installed (see above).
+- **Codex:**
+
+```bash
+export IMAGINE_API_KEY=your-key-here
+echo 'export IMAGINE_API_KEY=your-key-here
+```
+
+**Pricing:** pay per result, from $0.015 an image; failed generations are refunded. Live prices: `GET https://api.imagine.art/v1/cost`.
+
+---
+
+## 6. KIE API Key (Optional add-on)
 
 **What it provides:** cheap drafts through the `remotion-media` MCP server (`remotion-media-mcp@1.2.2`): `generate_image`, `generate_video_from_text`, `generate_video_from_image`, `generate_speech`, `generate_music`, `generate_sound_effect`. It writes `public/<output_name>.<ext>`, and `image_urls` must be public URLs.
 

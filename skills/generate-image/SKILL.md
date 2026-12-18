@@ -65,11 +65,23 @@ Starting points, as of Dec 2026 (search and read the schema before calling):
 
 See `skills/remotion-production/rules/replicate-models.md` for the full flow and `rules/image-generation.md` for model choice and consistency guidance.
 
-### 4. Optional: cheap drafts via remotion-media (KIE)
+### 4. Optional: ImagineArt
+
+If the user has an ImagineArt key (`IMAGINE_API_KEY`, or the Claude Code plugin option), the bundled script generates and downloads in one step. Default model `imagineart-2.0`; `imagineart-2.0-edit` edits a still from `image_urls`.
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT:-.}/scripts/imagineart.mjs" image \
+  --prompt "[crafted prompt]" --aspect-ratio 16:9 \
+  --out public/images/img-[descriptive-name].png
+```
+
+The script checks the model and inputs against the live catalog before submitting. Full guide: `skills/remotion-production/rules/imagineart-models.md`.
+
+### 5. Optional: cheap drafts via remotion-media (KIE)
 
 The `remotion-media` server (KIE.ai) is no longer bundled: it's unmaintained and has an open security report. If the user added it themselves for cheap drafts (see `rules/image-generation.md` for the opt-in commands), its `generate_image` takes `prompt`, `output_name: img-hero`, `aspect_ratio` (always pass it; the default is 1:1), `resolution` (`2K` for 1080p) and optional `image_urls` (public URLs only, not files in `public/`). It saves `public/img-hero.png` in the directory the agent was launched from.
 
-### 5. Show Usage in Remotion
+### 6. Show Usage in Remotion
 
 Add the image with `<CanvasImage>` from `remotion`, as the official `remotion-markup` skill does (`<Img>` still works; both accept `effects`). Sizing and animation follow its images.md and timing.md. Replicate downloads go to `public/images/`; the optional remotion-media `generate_image` saves to `public/<output_name>.png`.
 
@@ -100,7 +112,7 @@ const { fps } = useVideoConfig();
 
 For a slow Ken Burns move on a still, see `skills/remotion-production/rules/image-generation.md`.
 
-### 6. Iterate
+### 7. Iterate
 
 If the image isn't right:
 - Adjust the prompt — be more specific about what's wrong (see `rules/image-generation.md` for consistency and common pitfalls)

@@ -51,6 +51,12 @@
       "description": "AI images and video clips (https://replicate.com/account/api-tokens)",
       "envVar": "REPLICATE_API_TOKEN",
       "sensitive": true
+    },
+    {
+      "name": "ImagineArt API key",
+      "description": "Optional: AI images and video clips (https://platform.imagine.art)",
+      "envVar": "IMAGINE_API_KEY",
+      "sensitive": true
     }
   ]
 }

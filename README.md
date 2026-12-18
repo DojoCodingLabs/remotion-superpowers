@@ -211,6 +211,7 @@ Your prompt → /create-video (or /create-short)
 | [Replicate](https://replicate.com) | `REPLICATE_API_TOKEN` / Replicate API token | ✅ Yes | Pay per use | AI images and video clips |
 | [TwelveLabs](https://www.twelvelabs.io) | `TWELVELABS_API_KEY` / TwelveLabs API key | Recommended | Free tier | Footage analysis and AI review |
 | [Pexels](https://www.pexels.com/api/) | `PEXELS_API_KEY` / Pexels API key | Recommended | Free | Stock photos and videos |
+| [ImagineArt](https://platform.imagine.art) | `IMAGINE_API_KEY` / ImagineArt API key | Optional | Pay per use | AI images and video clips, second provider next to Replicate |
 
 Where they go:
 
@@ -229,7 +230,7 @@ The plugin configures 3 MCP servers for you, each pinned to a tested version:
 - **TwelveLabs** (official): footage analysis and AI review.
 - **Pexels**: free stock footage and photos.
 
-Voice, music and sound effects don't need a server: they go through the official ElevenLabs skills and one SDK script.
+Voice, music and sound effects don't need a server: they go through the official ElevenLabs skills and one SDK script. ImagineArt doesn't need one either: with an optional key, `scripts/imagineart.mjs` generates images and clips (ImagineArt 2.0, Seedance, Kling and more) and downloads them into `public/`, checking each model against the live catalog first.
 
 ## Works well with
 
