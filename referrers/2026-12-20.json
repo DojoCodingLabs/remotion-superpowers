@@ -1,0 +1,116 @@
+{
+  "referrers": [
+    {
+      "referrer": "github.com",
+      "count": 199,
+      "uniques": 157
+    },
+    {
+      "referrer": "chatgpt.com",
+      "count": 174,
+      "uniques": 130
+    },
+    {
+      "referrer": "Google",
+      "count": 171,
+      "uniques": 140
+    },
+    {
+      "referrer": "t.co",
+      "count": 83,
+      "uniques": 77
+    },
+    {
+      "referrer": "l.threads.com",
+      "count": 38,
+      "uniques": 32
+    },
+    {
+      "referrer": "l.meta.ai",
+      "count": 8,
+      "uniques": 6
+    },
+    {
+      "referrer": "Bing",
+      "count": 6,
+      "uniques": 3
+    },
+    {
+      "referrer": "perplexity.ai",
+      "count": 5,
+      "uniques": 3
+    },
+    {
+      "referrer": "Yahoo",
+      "count": 5,
+      "uniques": 2
+    },
+    {
+      "referrer": "DuckDuckGo",
+      "count": 4,
+      "uniques": 2
+    }
+  ],
+  "paths": [
+    {
+      "path": "/DojoCodingLabs/remotion-superpowers",
+      "title": "Overview",
+      "count": 843,
+      "uniques": 658
+    },
+    {
+      "path": "/dojocodinglabs/remotion-superpowers",
+      "title": "Overview",
+      "count": 333,
+      "uniques": 256
+    },
+    {
+      "path": "/DojoCodingLabs/remotion-superpowers/tree/main/skills",
+      "title": "/tree/main/skills",
+      "count": 32,
+      "uniques": 28
+    },
+    {
+      "path": "/DojoCodingLabs/remotion-superpowers/tree/main",
+      "title": "/tree/main",
+      "count": 18,
+      "uniques": 16
+    },
+    {
+      "path": "/DojoCodingLabs/remotion-superpowers/blob/main/gemini-extension.json",
+      "title": "/blob/main/gemini-extension.json",
+      "count": 16,
+      "uniques": 14
+    },
+    {
+      "path": "/DojoCodingLabs/remotion-superpowers/issues",
+      "title": "/issues",
+      "count": 9,
+      "uniques": 9
+    },
+    {
+      "path": "/DojoCodingLabs/remotion-superpowers/pulls",
+      "title": "/pulls",
+      "count": 9,
+      "uniques": 8
+    },
+    {
+      "path": "/DojoCodingLabs/remotion-superpowers/tree/main/.claude-plugin",
+      "title": "/tree/main/.claude-plugin",
+      "count": 8,
+      "uniques": 8
+    },
+    {
+      "path": "/DojoCodingLabs/remotion-superpowers/blob/main/skills/add-captions/SKILL.md",
+      "title": "/blob/main/skills/add-captions/SKILL.md",
+      "count": 8,
+      "uniques": 7
+    },
+    {
+      "path": "/DojoCodingLabs/remotion-superpowers/tree/main/skills/add-captions",
+      "title": "/tree/main/skills/add-captions",
+      "count": 7,
+      "uniques": 6
+    }
+  ]
+}
