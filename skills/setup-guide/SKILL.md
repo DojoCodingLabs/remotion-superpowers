@@ -32,6 +32,7 @@ Official servers from other providers that pair well with Remotion videos. Menti
 - **fal**: hosted MCP server with hundreds of image and video models (`https://mcp.fal.ai/mcp`), skills in `fal-ai-community/skills`
 - **Runway**: `runwayml/skills` with a hosted MCP server; also in Anthropic's official marketplace as `runway-api`
 - **Kling**: `klingai-tech/claude-plugin` (OAuth MCP at `https://kling.ai/mcp/plugin`; in China, `klingai-tech/claude-plugin-cn`). Uses paid Kling credits; this plugin isn't affiliated with Kling.
+- **Magic Hour**: hosted MCP server (`https://mcp.magichour.ai/`, OAuth or API key) for clips, talking photos, lip sync and voiceovers; skills in `magichourhq/skills`, including `magic-hour-remotion`. Generations use Magic Hour credits.
 - **ElevenLabs hosted MCP**: `https://api.elevenlabs.io/v1/mcp` (browser OAuth sign-in) for interactive one-offs; the user adds it themselves
 - **KIE via remotion-media**: cheap image, clip and audio drafts. Unmaintained since Feb 2026 with an open security report; never use its subtitles tool, and use its audio for drafts only. Add it with `claude mcp add remotion-media -e KIE_API_KEY=your_key -- npx -y remotion-media-mcp@1.2.2` (Codex: `codex mcp add remotion-media --env KIE_API_KEY=your_key -- npx -y remotion-media-mcp@1.2.2`; Gemini CLI: `gemini mcp add remotion-media npx -y remotion-media-mcp@1.2.2 -e KIE_API_KEY=your_key`). Details in `rules/api-keys-setup.md`.
 - **Google Gemini**: official `google-gemini/gemini-skills` for Veo and Imagen via the Gemini API
