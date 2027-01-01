@@ -35,6 +35,7 @@ Official servers from other providers that pair well with Remotion videos. Menti
 - **ElevenLabs hosted MCP**: `https://api.elevenlabs.io/v1/mcp` (browser OAuth sign-in) for interactive one-offs; the user adds it themselves
 - **KIE via remotion-media**: cheap image, clip and audio drafts. Unmaintained since Feb 2026 with an open security report; never use its subtitles tool, and use its audio for drafts only. Add it with `claude mcp add remotion-media -e KIE_API_KEY=your_key -- npx -y remotion-media-mcp@1.2.2` (Codex: `codex mcp add remotion-media --env KIE_API_KEY=your_key -- npx -y remotion-media-mcp@1.2.2`; Gemini CLI: `gemini mcp add remotion-media npx -y remotion-media-mcp@1.2.2 -e KIE_API_KEY=your_key`). Details in `rules/api-keys-setup.md`.
 - **Google Gemini**: official `google-gemini/gemini-skills` for Veo and Imagen via the Gemini API
+- **MartLLM**: hosted MCP server for images, clips, music, sound effects and voiceovers (OAuth at `https://api.martllm.com/mcp/connect`, or `https://api.martllm.com/mcp` with `Authorization: Bearer <key>`); `quote` prices a request first, and `mix_sound` (free) mixes audio under a finished MP4. Uses prepaid MartLLM credit.
 - **Codex users:** OpenAI's official Remotion plugin covers Remotion markup; this plugin adds the media on top.
 
 ## Rule Files

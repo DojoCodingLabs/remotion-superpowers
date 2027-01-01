@@ -240,6 +240,7 @@ Not bundled. Add them if you want more models; each one bills you directly.
 - [Kling](https://github.com/klingai-tech/claude-plugin): Kling's Claude Code plugin with image and video skills and a sign-in MCP (`https://kling.ai/mcp/plugin`; China: [claude-plugin-cn](https://github.com/klingai-tech/claude-plugin-cn)). It spends paid Kling credits, and accounts are per region. We're not affiliated and haven't tested the handoff end to end.
 - [ElevenLabs hosted MCP](https://elevenlabs.io/docs/eleven-agents/operate/hosted-mcp): browser sign-in, handy for interactive voice work. This plugin uses the ElevenLabs skills instead.
 - [Gemini skills](https://github.com/google-gemini/gemini-skills): Google's models through the Gemini API.
+- [MartLLM](https://martllm.com/docs/mcp?ref=agent:remotion-superpowers): hosted MCP (`https://api.martllm.com/mcp/connect` with browser sign-in, or `https://api.martllm.com/mcp` with an API key) for images, video clips, music, sound effects and voiceovers from one prepaid balance. `quote` prices a request before it runs, and the free `mix_sound` tool lays music, effects and voice-overs under a finished MP4. Generations spend MartLLM credit.
 - **KIE drafts** (`remotion-media-mcp`): cheap image, clip and audio drafts. It was bundled until 2.3.0; it's now opt-in because it hasn't been updated since February 2026 and has an open security report. Its audio is for drafts only (KIE resells those models without their owners' licence), and don't use its subtitles tool. To add it:
 
   ```bash
