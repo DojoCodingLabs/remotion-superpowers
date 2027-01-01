@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- MartLLM listed as an optional add-on (not bundled) in the README and setup guide.
+
 ## 2.4.0
 
 ### Changed
